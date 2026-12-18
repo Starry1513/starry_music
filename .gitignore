@@ -20,6 +20,9 @@ android/libs/
 android/*.apk
 android/*.keystore
 android/*.idsig
+player_helper/build/
+player_helper/*.apk
+player_helper/*.idsig
 # 其他
 _in/
 _trash/

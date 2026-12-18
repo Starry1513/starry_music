@@ -43,6 +43,13 @@ public class MainActivity extends Activity {
                 try { i.putExtra("android.provider.extra.INITIAL_URI", android.provider.DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:" + (hint == null || hint.isEmpty() ? "BaiduNetdisk" : hint))); } catch (Exception ignored) {}
                 try { startActivityForResult(i, 10); } catch (Exception e) { web.evaluateJavascript("window.onTreePicked&&onTreePicked(false)", null); }
             } }); }
+            @android.webkit.JavascriptInterface public void openUrl(final String u) { h.post(new Runnable() { public void run() {   // 网易云 / QQ / 酷我 / 酷狗的歌曲页：装了 App 的会直接跳进 App
+                try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) {}
+            } }); }
+            @android.webkit.JavascriptInterface public void allFiles() { h.post(new Runnable() { public void run() {
+                try { startActivity(new Intent("android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION", android.net.Uri.parse("package:" + getPackageName()))); }
+                catch (Exception e) { try { startActivity(new Intent("android.settings.MANAGE_ALL_FILES_ACCESS_PERMISSION")); } catch (Exception ignored) {} }
+            } }); }
         }, "StarryApp");
         setContentView(web);
         startForegroundService(new Intent(this, MusicService.class));

@@ -111,7 +111,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-ra
 .vol button.pill.on{color:#fff;border-color:rgba(201,167,255,.7);box-shadow:0 0 10px rgba(160,120,255,.45);background:rgba(150,110,255,.25)}
 .toast{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);background:rgba(43,37,80,.92);border:1px solid var(--line);color:var(--tx);padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;z-index:9;box-shadow:var(--glow)}
 .toast.on{opacity:1}
-.sheet{position:fixed;inset:0;background:rgba(3,2,10,.55);display:none;align-items:flex-end;justify-content:center;z-index:8;backdrop-filter:blur(3px)}
+.sheet{position:fixed;inset:0;background:rgba(3,2,10,.55);display:none;align-items:flex-end;justify-content:center;z-index:12;backdrop-filter:blur(3px)}
 .sheet.on{display:flex}
 .sheet .box{background:linear-gradient(170deg,rgba(40,30,90,.96),rgba(14,12,36,.98));border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:900px;padding:14px 12px calc(16px + env(safe-area-inset-bottom));max-height:75vh;overflow-y:auto}
 .sheet .box h3{margin:4px 8px 10px;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -143,18 +143,33 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-ra
 .npo .top{position:relative;display:flex;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 12px 4px;z-index:2}
 .npo .top .x{background:none;border:none;color:inherit;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
 .npo .top .x svg{width:24px;height:24px}
-.npo .sty{flex:1;display:flex;justify-content:center;gap:6px}
-.npo .sty button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:inherit;border-radius:999px;font-size:12px;padding:5px 11px}
+.npo .sty{flex:1;min-width:0;display:flex;justify-content:center;gap:6px;overflow-x:auto;scrollbar-width:none}.npo .sty::-webkit-scrollbar{display:none}@media(max-width:480px){.npo .sty{gap:4px}.npo .sty button{padding:5px 8px;font-size:11.5px}.npo .npai span{display:none}.npo .npai{padding:6px 11px}.npo .top{gap:4px;padding-left:8px;padding-right:8px}.npo .npfav{width:36px;height:36px;margin-right:2px}}
+.npo .sty button{flex:none;white-space:nowrap;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:inherit;border-radius:999px;font-size:12px;padding:5px 11px}
 .npo .sty button.on{background:rgba(201,167,255,.35);border-color:rgba(201,167,255,.8)}
-.npo .stage{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;min-height:0;padding:6px 24px 0;z-index:1}
+.npo .stage{position:relative;flex:1 1 0;display:flex;flex-direction:column;align-items:center;min-height:0;overflow:hidden;padding:6px 24px 0;z-index:1}
 .npo .cv{background:#1d1646 center/cover no-repeat}
 .npo .meta{width:100%;max-width:520px}
 .npo .meta b{display:block;font-size:22px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .npo .meta span{display:block;font-size:14px;opacity:.75;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.npo .lines{width:100%;max-width:560px;flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:24px 0 40%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 80%,transparent 100%)}
+.npo .lines{position:relative;width:100%;max-width:560px;flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:none;padding:0;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 80%,transparent 100%)}
 .npo .lines::-webkit-scrollbar{display:none}
 .npo .lines p{margin:0;padding:7px 0;opacity:.5;transition:opacity .3s,font-size .3s,color .3s;cursor:pointer;font-size:16px}
 .npo .lines p.c{opacity:1;font-size:20px;font-weight:700}
+.npo .vin,.npo .cdisc,.npo .orb{max-height:70vh;transition:max-height .6s cubic-bezier(.4,0,.2,1),margin .6s cubic-bezier(.4,0,.2,1),opacity .45s ease,transform .6s cubic-bezier(.4,0,.2,1),filter .6s ease}
+.npo .mini{transition:opacity .4s ease,transform .5s ease}.npo .meta{transition:margin .6s cubic-bezier(.4,0,.2,1),transform .6s cubic-bezier(.4,0,.2,1)}
+.npo.lyr .vin,.npo.lyr .cdisc,.npo.lyr .orb{max-height:0;margin-top:0!important;opacity:0;transform:scale(.45) translateY(-20%);filter:blur(6px);pointer-events:none}
+.npo.lyr .mini{opacity:0;transform:translateY(-12px);pointer-events:none}.npo.lyr .meta{margin-top:1.5vh!important}
+/* 手机横屏（矮）：唱片 / 星空球在左，歌名和歌词在右；切到整页歌词时左边收起 */
+@media (orientation:landscape) and (max-height:560px){
+  .npo .stage{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:28px;align-items:center;justify-items:center;padding:4px 28px 0}
+  .npo .vin,.npo .cdisc,.npo .orb{grid-row:1 / span 2;grid-column:1;width:min(62vh,300px)!important;margin-top:0!important;align-self:center}
+  .npo .meta{grid-column:2;grid-row:1;margin-top:0!important;text-align:center}.npo .lines{grid-column:2;grid-row:2;height:100%;align-self:stretch}
+  .npo.lyr .vin,.npo.lyr .cdisc,.npo.lyr .orb{width:0!important}.npo.lyr .stage{column-gap:0}
+  .npo .bar{padding-top:4px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+}
+.npo .lines p{transition:opacity .3s,font-size .45s ease,padding .45s ease,color .3s}.npo.lyr .lines p{width:fit-content;max-width:100%;padding-left:6px;padding-right:6px}.npo.lyr.sD .lines p,.npo.lyr.sC .lines p,.npo.lyr.sB .lines p{margin-left:auto;margin-right:auto}.npo.lyr .lines{margin-top:0}.npo.lyr .lines p{font-size:18px;padding:10px 0}.npo.lyr .lines p.c{font-size:25px}
+.npo:not(.lyr) .lines{cursor:zoom-in}
+@keyframes nplyrin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .npo .lines p .tr{display:block;font-size:.75em;opacity:.8;font-weight:400}
 .npo .back{position:absolute;right:16px;bottom:170px;z-index:3;background:rgba(201,167,255,.3);border:1px solid rgba(201,167,255,.7);color:inherit;border-radius:999px;padding:6px 12px;font-size:12px;display:none}
 .npo .back.on{display:block}
@@ -165,6 +180,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-ra
 .npo .bar .bt button{background:none;border:none;color:inherit;width:52px;height:52px;display:flex;align-items:center;justify-content:center}
 .npo .bar .bt button svg{width:28px;height:28px}
 .npo .bar .bt .pp{width:70px;height:70px;border-radius:50%;border:1.5px solid rgba(201,167,255,.85)}
+/* 黑胶、星空两种：背景直接用 App 的动态星空（画布提到页面上面、播放页下面），不再用封面糊出来的颜色 */
+body.npsky #sky{display:block!important;z-index:6}
+.npo.sA,.npo.sD{background:transparent!important}
+.npo.sA .bgb,.npo.sD .bgb{display:none}
+.npo.sA .dim,.npo.sD .dim{background:rgba(5,4,13,.18)}
 /* A 黑胶 */
 .npo.sA .vin{position:relative;width:min(78vw,330px);aspect-ratio:1;margin-top:3vh}
 .npo.sA .rec{position:absolute;left:5%;top:14%;width:90%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#161616 0 2px,#0c0c0c 2px 4px);box-shadow:0 0 0 8px rgba(255,255,255,.06);animation:npspin 20s linear infinite}
@@ -289,21 +309,102 @@ details.faq dl{margin:6px 0 2px;font-size:12.5px;line-height:1.55}details.faq dt
 .srcs{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media (max-width:720px){.srcs{grid-template-columns:1fr}}.srcc{margin:0}.srcc a,.hint a{color:var(--acc2)}
 .ckph{width:18px;flex:0 0 18px}
 /* ---------- 外壳：侧边栏（宽屏）/ 底部标签栏（手机） ---------- */
-#side,#bnav{display:none}
+/* 底部：常用的几个页面，所有屏幕都有；其余的和设置在左边抽屉里 */
+#bnav{display:grid;grid-template-columns:repeat(5,1fr);margin:0 10px calc(8px + env(safe-area-inset-bottom));padding:4px;border:1px solid var(--line);border-radius:18px;background:var(--glass2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:5}
+#bnav button{background:none;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 0 4px;position:relative;border-radius:12px}
+#bnav button svg{width:23px;height:23px}
+#bnav button.on{color:var(--tx)}#bnav button.on svg{color:var(--acc)}
+#bnav .inbadge{position:absolute;top:2px;left:calc(50% + 6px);margin:0;height:16px;min-width:16px;font-size:10px}
+/* 侧边栏：默认收起，点左上角 ☰ 从左边滑出来；宽屏可以「固定在左边」 */
+#menu{display:flex;align-items:center;justify-content:center;width:38px;height:38px;margin:0 0 0 -8px;border:none;border-radius:11px;background:none;color:var(--tx);flex:none;cursor:pointer}
+#menu:hover{background:rgba(255,255,255,.07)}#menu svg{width:22px;height:22px}
+#side{display:flex;flex-direction:column;gap:2px;position:fixed;left:0;top:0;bottom:0;width:min(272px,84vw);z-index:70;padding:calc(18px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));border-right:1px solid var(--line);background:var(--glass2);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);overflow-y:auto;transform:translateX(-105%);transition:transform .28s ease}
+body.sideon #side{transform:none;box-shadow:20px 0 60px rgba(0,0,0,.45)}
+#scrim{position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .28s}
+body.sideon #scrim{opacity:1;pointer-events:auto}
+#side .top{display:flex;align-items:center;gap:6px}#side .top .brand{flex:1;white-space:nowrap;min-width:0}
+#side .pinb{display:none;width:auto;padding:5px 9px;font-size:12px;border:1px solid var(--line);border-radius:9px}
+#side .brand{font-size:19px;font-weight:600;letter-spacing:2px;padding:0 10px 6px;background:linear-gradient(90deg,#fff,#c9a7ff 60%,#8fd4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#side .brand{display:flex;align-items:center;gap:8px}html[lang=en] #side .brand,html[lang=ja] #side .brand{letter-spacing:.5px;font-size:16.5px;white-space:nowrap}html[lang=ja] #side .brand{font-size:14.5px;letter-spacing:0}html[lang=en] #side button,html[lang=ja] #side button{white-space:nowrap;font-size:13.5px}html[lang=en] #side button span,html[lang=ja] #side button span{overflow:hidden;text-overflow:ellipsis}html[lang=en] #bnav button span,html[lang=ja] #bnav button span{white-space:nowrap;font-size:11.5px}#sspace .sl span{white-space:nowrap}html[lang=ja] #sspace,html[lang=en] #sspace{font-size:11.5px}
+.logo{display:inline-block;flex:none;width:30px;height:30px;filter:drop-shadow(0 0 6px rgba(160,120,255,.6))}.logo svg,.sp-note svg{width:100%;height:100%;overflow:visible}
+.logo .nh,.sp-note .nh{fill:#b89cff;fill-opacity:.18}.logo .nl,.sp-note .nl{fill:none;stroke:#c9a7ff;stroke-opacity:.85;stroke-width:1.5;stroke-linecap:round}.logo .ns,.sp-note .ns{fill:#fff}
+.logo.pulse{animation:lgp 1s ease}@keyframes lgp{0%{filter:drop-shadow(0 0 18px #fff) drop-shadow(0 0 30px #c9a7ff)}100%{filter:drop-shadow(0 0 6px rgba(160,120,255,.6))}}
+html[data-theme=light] .logo .nl{stroke:#5b3bd6}html[data-theme=light] .logo .ns{fill:#5b3bd6}
+/* 启动画面：封面 → 音符缩放飞到左上角 */
+#splash{position:fixed;inset:0;z-index:100;overflow:hidden;background:radial-gradient(120% 90% at 70% 38%,#3b2190 0,#1d1150 38%,#0b0820 75%,#05040d 100%);transition:opacity .6s ease}
+#splash.out{opacity:0;pointer-events:none}
+#splash .neb{position:absolute;border-radius:50%;filter:blur(60px)}
+#splash .sp-st{position:absolute;border-radius:50%;background:#fff;animation:sptw 2.6s ease-in-out infinite alternate}@keyframes sptw{from{opacity:.25}to{opacity:1}}
+#splash .sp-note{position:absolute;filter:drop-shadow(0 0 14px rgba(201,167,255,.75));transform-origin:0 0;transition:transform .8s cubic-bezier(.6,.05,.25,1),filter .8s}
+#splash .sp-note .nl{stroke-width:.75;stroke-dasharray:140;stroke-dashoffset:140;animation:spdraw 1.1s ease forwards .15s}@keyframes spdraw{to{stroke-dashoffset:0}}
+#splash .sp-note .ns{animation:spfade .9s ease both}@keyframes spfade{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+#splash .sp-t{position:absolute;transition:opacity .35s ease,transform .45s ease}#splash.fly .sp-t{opacity:0;transform:translateY(10px)}
+#splash .sp-t b{display:block;font-family:'Noto Serif SC','Songti SC',serif;font-weight:900;letter-spacing:.12em;color:#fff;text-shadow:0 0 18px rgba(201,167,255,.8),0 0 40px rgba(160,120,255,.45);animation:spin2 .8s ease both}
+#splash .sp-t i{display:block;font-family:Georgia,serif;color:#cdb8ff;letter-spacing:.12em;margin-top:.3em;animation:spin2 .8s ease both .15s}
+#splash .sp-t span{display:block;color:rgba(255,255,255,.7);letter-spacing:.08em;margin-top:1.1em;animation:spin2 .8s ease both .3s}
+@keyframes spin2{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#splash .sp-bar{height:8px;border-radius:5px;background:rgba(255,255,255,.08);margin-top:1.6em;position:relative;overflow:visible}
+#splash .sp-bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:5px;background:linear-gradient(90deg,#5b3bd6,#8a62ff 55%,#c9a7ff);box-shadow:0 0 10px rgba(160,120,255,.8);animation:spbar 1.05s cubic-bezier(.4,0,.2,1) forwards .2s}
+#splash .sp-bar i::after{content:"";position:absolute;right:-5px;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:#fff;box-shadow:0 0 10px #c9a7ff}
+@keyframes spbar{to{width:100%}}
+.hm{display:flex;gap:4px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}.hm::-webkit-scrollbar{display:none}
+.hm .wd{display:grid;grid-template-rows:14px repeat(7,1fr);gap:4px;font-size:10px;color:var(--mut);flex:none}.hm .wd span{height:13px;line-height:13px}
+.hm .col{display:grid;grid-template-rows:14px repeat(7,13px);gap:4px;flex:none}.hm .col .mo{font-size:10px;color:var(--mut);white-space:nowrap;width:13px;overflow:visible}
+.hm .c{width:13px;height:13px;border-radius:3px;background:rgba(255,255,255,.06);cursor:pointer}
+.hm .c.l1{background:#3b2a7a}.hm .c.l2{background:#5b3bd6}.hm .c.l3{background:#8a62ff;box-shadow:0 0 5px rgba(138,98,255,.6)}.hm .c.l4{background:#c9a7ff;box-shadow:0 0 8px #c9a7ff,0 0 2px #fff}
+.hm .c.today{outline:1px solid rgba(255,255,255,.55);outline-offset:1px}.hm .c.fut{visibility:hidden}
+.hmleg{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:11px;color:var(--mut);margin:2px 4px 0}.hmleg .c{width:11px;height:11px;border-radius:3px;display:inline-block}
+html[data-theme=light] .hm .c{background:rgba(0,0,0,.07)}html[data-theme=light] .hm .c.l1{background:#d9ccff}html[data-theme=light] .hm .c.l2{background:#b49aff}html[data-theme=light] .hm .c.l3{background:#8a62ff;box-shadow:none}html[data-theme=light] .hm .c.l4{background:#5b3bd6;box-shadow:none}
+.sts{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:4px 0 12px}.sts div{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--glass)}.sts b{display:block;font-size:20px;color:var(--tx);font-weight:600}.sts small{color:var(--mut);font-size:12px}
+.hrs{display:flex;align-items:flex-end;gap:3px;height:86px;padding:0 2px}.hrs i{flex:1;border-radius:3px 3px 1px 1px;background:linear-gradient(0deg,#5b3bd6,#c9a7ff);min-height:2px;opacity:.9}.hrl{display:flex;justify-content:space-between;font-size:10px;color:var(--mut);margin:4px 2px 0}
+.rk{display:flex;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line);position:relative}.rk:first-child{border-top:none}.rk .n{width:22px;text-align:center;font-weight:600;color:var(--mut)}.rk .n.g{color:#ffd98a;text-shadow:0 0 8px rgba(255,217,138,.6)}
+.rk .t{flex:1;min-width:0}.rk .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}.rk .t span{font-size:12px;color:var(--mut)}.rk .r{text-align:right;font-size:12.5px;color:var(--mut);white-space:nowrap}.rk .r b{color:var(--tx);font-weight:500}
+.rk .bg{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(138,98,255,.16),rgba(138,98,255,0));pointer-events:none}
+.rcin{display:flex;gap:8px;margin:2px 0 8px}.rcin textarea{flex:1;min-height:46px;max-height:140px;resize:vertical;background:var(--glass2);border:1px solid var(--line);border-radius:14px;color:var(--tx);padding:10px 12px;font:inherit;font-size:14.5px;outline:none}
+.rcin textarea:focus{border-color:rgba(201,167,255,.6);box-shadow:0 0 12px rgba(160,120,255,.25)}
+.rcsum{margin:6px 2px 10px;padding:11px 14px;border-radius:14px;border:1px solid rgba(201,167,255,.3);background:linear-gradient(135deg,rgba(138,98,255,.16),rgba(201,167,255,.05));font-size:14px;line-height:1.6}
+.row .t .why{display:block;font-size:12px;color:var(--acc2);opacity:.92;white-space:normal;line-height:1.45;margin-top:2px}
+.np .t{cursor:pointer}.qbtn{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:var(--mut);display:grid;place-items:center}.qbtn svg{width:20px;height:20px}.qbtn:hover{color:var(--tx)}
+.qp{position:fixed;inset:0;z-index:9;background:rgba(3,2,10,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.qp.on{opacity:1;pointer-events:auto}.qp.on .qpb{transform:none}
+.qpb{width:min(720px,100vw);max-height:82vh;display:flex;flex-direction:column;border:1px solid var(--line);border-bottom:none;border-radius:22px 22px 0 0;background:linear-gradient(170deg,rgba(40,30,90,.96),rgba(12,10,32,.97));box-shadow:0 -10px 40px rgba(110,80,255,.25);padding:10px 14px calc(10px + env(safe-area-inset-bottom));transform:translateY(40px);transition:transform .28s ease}
+.qpb .grab{width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.25);margin:2px auto 10px}
+.qpb .hd{display:flex;align-items:baseline;gap:10px;margin:0 4px 8px}.qpb .hd b{font-size:18px}.qpb .hd small{color:var(--mut);flex:1}.qpb .hd .x{background:none;border:none;color:var(--mut);font-size:20px}
+.qpb .seg{margin:0 0 8px}.qpb .bar2{margin:0 0 8px}
+.qpl{overflow-y:auto;flex:1;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02)}
+.qpl .row{padding:9px 10px}.qpl .row .i{width:26px}.qpl .row.played{opacity:.5}.qpl .row .del{flex:none;background:none;border:none;color:var(--mut);font-size:15px;width:30px;height:30px;border-radius:50%}.qpl .row .del:hover{color:var(--bad)}
+.qpl .row .ck{flex:none;width:20px;height:20px;accent-color:#8a62ff}
+.qpf{display:flex;gap:8px;align-items:center;margin-top:8px}.qpf span{flex:1;font-size:13px;color:var(--mut)}
+html[data-theme=light] .qpb{background:#fff;box-shadow:0 -6px 24px rgba(30,25,50,.12)}html[data-theme=dark] .qpb{background:#19181f;box-shadow:none}
+#rspill{position:fixed;right:64px;top:calc(64px + env(safe-area-inset-top));z-index:7;width:min(380px,90vw);padding:10px 14px 9px;border-radius:16px;border:1px solid rgba(201,167,255,.4);background:rgba(26,19,62,.97);color:var(--tx);font-size:12.5px;box-shadow:0 6px 24px rgba(0,0,0,.4),0 0 14px rgba(140,100,255,.35);opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none}
+#rspill.on{opacity:1;transform:none}@media(max-width:600px){#rspill{right:12px;left:12px;width:auto}}#rspill .rh{display:flex;justify-content:space-between;align-items:baseline}#rspill .rh b{font-size:13.5px}#rspill .rh span{color:var(--acc2);font-weight:600}#rspill .rb{margin:7px 0 6px}#rspill .rb i{transition:width .6s ease}#rspill .rm{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rspill .rs{display:flex;gap:4px;margin-top:6px}#rspill .rs span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;text-align:center;padding:2px 0;border-radius:6px;color:var(--mut);background:rgba(255,255,255,.05);white-space:nowrap}#rspill .rs span.ok{color:#9be7c4}#rspill .rs span.now{color:#fff;background:rgba(138,98,255,.35)}
+.qbtn.fav.on,.npfav.on{color:#ff8fc8;border-color:rgba(255,143,200,.55);box-shadow:0 0 12px rgba(255,143,200,.45)}.qbtn.fav.on svg path,.npfav.on svg path{fill:#ff8fc8}
+.qbtn.fav.pop,.npfav.pop{animation:favpop .45s ease}@keyframes favpop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+.npfav{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;display:grid;place-items:center;margin-right:8px}.npfav svg{width:21px;height:21px}
+.row .fv{flex:none;background:none;border:none;color:#ff8fc8;font-size:16px;width:30px;height:30px;border-radius:50%}
+.dot.warn{background:#ffd98a!important;box-shadow:0 0 8px #ffd98a}
+.stbar{position:relative;height:9px;border-radius:6px;background:rgba(255,255,255,.08);margin:7px 0 5px;overflow:visible}
+.stbar>i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:radial-gradient(circle at 18% 40%,rgba(255,255,255,.9) 0 1px,transparent 1.6px),radial-gradient(circle at 46% 70%,rgba(255,255,255,.75) 0 .8px,transparent 1.4px),radial-gradient(circle at 73% 30%,rgba(255,255,255,.85) 0 1px,transparent 1.6px),linear-gradient(90deg,#5b3bd6,#8a62ff 55%,#c9a7ff);background-size:38px 9px,52px 9px,44px 9px,100% 100%;box-shadow:0 0 10px rgba(160,120,255,.75),0 0 2px rgba(201,167,255,.9);animation:sttw 3.2s ease-in-out infinite alternate}
+.stbar>i::after{content:"";position:absolute;right:-4px;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:#fff;box-shadow:0 0 10px #c9a7ff,0 0 4px #fff}
+.stbar.low>i{background:linear-gradient(90deg,#8a62ff,#ff9ab0);box-shadow:0 0 10px rgba(255,140,170,.7)}
+@keyframes sttw{from{filter:brightness(.92)}to{filter:brightness(1.18)}}
+html[data-theme=dark] .stbar>i,html[data-theme=light] .stbar>i{background:var(--acc);box-shadow:none;animation:none}html[data-theme=light] .stbar{background:rgba(0,0,0,.08)}
+#sspace{margin:10px 4px 4px;padding:9px 12px 10px;border:1px solid var(--line);border-radius:12px;font-size:12.5px;color:var(--mut);cursor:pointer}#sspace:empty{display:none}#sspace:hover{color:var(--tx)}#sspace .sl{display:flex;justify-content:space-between;gap:6px;margin-top:6px}#sspace .sl:first-child{margin-top:0}#sspace b{color:var(--tx);font-weight:600}#sspace .sb{height:5px;border-radius:3px;background:var(--line);overflow:hidden;display:flex;margin-top:4px}#sspace .sb i{display:block;height:100%}
+#side .ng{font-size:11.5px;color:var(--mut);letter-spacing:1px;margin:16px 12px 4px;opacity:.75}
+#side button{display:flex;align-items:center;gap:11px;width:100%;background:none;border:none;color:var(--mut);padding:9px 12px;border-radius:11px;font-size:14.5px;text-align:left;cursor:pointer;transition:background .2s,color .2s}
+#side button svg{width:20px;height:20px;flex:none}
+#side button:hover{background:rgba(255,255,255,.06);color:var(--tx)}
+#side button.on{color:#fff;background:linear-gradient(135deg,rgba(150,110,255,.32),rgba(80,150,255,.2));box-shadow:inset 0 0 0 1px rgba(201,167,255,.42)}
+#side button.on svg{color:var(--acc)}
 #vtog{display:none}
 .inbadge{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#1a0d14;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-left:auto}
 footer .sub:empty{display:none}
 @media (max-width:819px){
   header{padding:10px 16px 4px}
-  #bnav{display:grid;grid-template-columns:repeat(5,1fr);margin:0 10px calc(8px + env(safe-area-inset-bottom));padding:4px;border:1px solid var(--line);border-radius:18px;background:var(--glass2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:5}
-  #bnav button{background:none;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 0 4px;position:relative;border-radius:12px}
-  #bnav button svg{width:23px;height:23px}
-  #bnav button.on{color:var(--tx)}#bnav button.on svg{color:var(--acc)}
-  #bnav .inbadge{position:absolute;top:2px;left:calc(50% + 6px);margin:0;height:16px;min-width:16px;font-size:10px}
   /* 手机上的播放条：一行（封面、歌名、播放/下一首），下面一条细进度；音量点喇叭再展开 */
-  footer{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"np ctl" "pbar pbar" "vol vol" "sub sub";column-gap:8px;margin:0 10px 6px;padding:8px 12px 6px;border-radius:18px}
+  footer{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"np" "ctl" "pbar" "vol" "sub";column-gap:8px;margin:0 10px 6px;padding:8px 12px 6px;border-radius:18px}
   footer .np{grid-area:np;min-width:0}footer .disc{width:44px;height:44px}
-  footer .ctl{grid-area:ctl;gap:4px;margin:0}footer .ctl .side{display:none}footer .ctl button svg{width:22px;height:22px}
+  footer .ctl{grid-area:ctl;gap:min(26px,5vw);margin:4px 0 0;justify-content:center}footer .ctl .side{display:flex}footer .ctl button svg{width:22px;height:22px}
   footer .ctl button.big{width:44px;height:44px}footer .ctl button.big svg{width:22px;height:22px}
   footer #vtog{display:flex}
   footer .pbar{grid-area:pbar;margin:6px 0 0;font-size:11px}
@@ -311,17 +412,18 @@ footer .sub:empty{display:none}
   footer .sub{grid-area:sub}
 }
 @media (min-width:820px){
-  body{display:grid;grid-template-columns:236px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;max-width:none;height:100vh;height:100dvh}
-  #side{display:flex;flex-direction:column;gap:2px;grid-row:1/4;grid-column:1;padding:20px 12px 16px;border-right:1px solid var(--line);background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);overflow-y:auto}
-  #side .brand{font-size:19px;font-weight:600;letter-spacing:2px;padding:0 10px 6px;background:linear-gradient(90deg,#fff,#c9a7ff 60%,#8fd4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-  #side .brand::before{content:"✦ ";color:var(--acc2);-webkit-text-fill-color:var(--acc2)}
-  #side .ng{font-size:11.5px;color:var(--mut);letter-spacing:1px;margin:16px 12px 4px;opacity:.75}
-  #side button{display:flex;align-items:center;gap:11px;width:100%;background:none;border:none;color:var(--mut);padding:9px 12px;border-radius:11px;font-size:14.5px;text-align:left;cursor:pointer;transition:background .2s,color .2s}
-  #side button svg{width:20px;height:20px;flex:none}
-  #side button:hover{background:rgba(255,255,255,.06);color:var(--tx)}
-  #side button.on{color:#fff;background:linear-gradient(135deg,rgba(150,110,255,.32),rgba(80,150,255,.2));box-shadow:inset 0 0 0 1px rgba(201,167,255,.42)}
-  #side button.on svg{color:var(--acc)}
-  header,main,footer{grid-column:2}
+  body{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;max-width:none;height:100vh;height:100dvh}
+  header,main,footer,#bnav{grid-column:1}
+  #bnav{width:min(620px,calc(100% - 32px));justify-self:center;margin:0 0 calc(12px + env(safe-area-inset-bottom));grid-template-columns:repeat(5,1fr)}
+  #bnav button{flex-direction:row;justify-content:center;gap:8px;font-size:14px;padding:10px 0}#bnav button svg{width:21px;height:21px}
+  #bnav .inq{position:absolute;top:-7px;right:calc(50% - 2px);margin:0}#bnav .inbadge{position:absolute;top:-7px;left:calc(50% + 4px);margin:0}#bnav .inq[style*=none]+.inbadge{left:calc(50% + 4px)}
+  footer{margin-bottom:8px}
+  body.pin #bnav{display:none}
+  /* 固定在左边：和以前一样占一列 */
+  body.pin{grid-template-columns:236px minmax(0,1fr)}body.pin header,body.pin main,body.pin footer{grid-column:2}
+  body.pin #side{position:static;transform:none;box-shadow:none;width:auto;z-index:auto;grid-row:1/4;grid-column:1;background:var(--glass);padding-top:20px}
+  body.pin #scrim{display:none}body.pin #side .pinb{display:none}
+  #side .pinb{display:block}
   header{padding:18px 28px 8px}header h1{font-size:24px;letter-spacing:1px}header h1::before{content:none}
   section{padding:4px 28px 18px}
   /* 宽屏的播放条：一整行，左边歌、中间按钮和进度、右边音量（Spotify 那样） */
@@ -339,6 +441,69 @@ footer .sub:empty{display:none}
 html[data-theme=light] #side .brand,html[data-theme=light] #side button.on{color:#1d1b24;-webkit-text-fill-color:initial}
 html[data-theme=light] #side button.on{background:#1d1b24;color:#fff}
 html[data-theme=dark] #side button.on{background:#2d2840;box-shadow:none}
+/* 「导入」上的两个数：蓝的是正在导入，红的是要你处理 */
+.inq{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--acc2);color:#081624;font-size:11px;font-weight:700;display:none;align-items:center;justify-content:center;margin-left:auto}
+.inq+.inbadge{margin-left:4px}
+@media (max-width:819px){#bnav .inq{position:absolute;top:2px;right:calc(50% - 26px);height:16px;min-width:16px;font-size:10px}#bnav .inq+.inbadge{left:calc(50% + 12px)}}
+.flyx{position:fixed;z-index:200;pointer-events:none;width:0;height:0}
+.flyy{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;background:radial-gradient(circle at 35% 30%,#c9a7ff,#7c5cff);box-shadow:0 0 14px rgba(160,120,255,.8)}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:11.5px;color:var(--mut);white-space:nowrap}
+.job>.nm .pill{flex:none}
+/* 曲库搜索框 */
+.lsearch{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:9px 12px;border:1px solid var(--line);border-radius:14px;background:var(--glass2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.lsearch svg{width:18px;height:18px;flex:none;color:var(--mut)}
+.lsearch input{flex:1;min-width:0;background:none;border:none;outline:none;color:var(--tx);font-size:15px;padding:2px 0}
+.lsearch input::-webkit-search-cancel-button{display:none}
+.lsearch button{flex:none;background:none;border:none;color:var(--mut);font-size:15px;width:28px;height:28px;border-radius:50%}
+#lqf{display:none;margin:-2px 2px 8px}#lqf.show{display:flex}#lqf .btn{padding:4px 11px;font-size:12px}
+.row .t .ly{display:block;font-size:12px;color:var(--acc2);opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lsec{padding:9px 14px 6px;font-size:12px;color:var(--mut);border-top:1px solid var(--line)}
+#list mark{background:rgba(255,217,138,.28);color:inherit;border-radius:3px;padding:0 1px}
+/* ---------- 导入页可折叠的组 ---------- */
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;margin:0;user-select:none}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary .fcnt{font-size:12px;color:var(--acc2);background:rgba(143,212,255,.1);border:1px solid rgba(143,212,255,.25);border-radius:999px;padding:1px 8px;flex:none}
+details.fold>summary .hint{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details.fold>summary .fchev{width:9px;height:9px;border-right:1.8px solid var(--mut);border-bottom:1.8px solid var(--mut);transform:rotate(-45deg);transition:transform .2s;flex:none;margin-right:4px}
+details.fold[open]>summary .fchev{transform:rotate(45deg)}
+details.fold[open]>summary{margin-bottom:10px}
+details.fold>summary b{flex:none}
+/* ---------- 文件管理（双栏） ---------- */
+.fmtabs{display:none;gap:6px;margin:0 0 8px}.fmtabs button{flex:1;padding:8px;border-radius:11px;border:1px solid var(--line);background:var(--glass);color:var(--mut);font-size:13px}
+.fmtabs button.on{color:var(--tx);border-color:rgba(201,167,255,.6);background:rgba(150,110,255,.18)}
+.fmwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fmp{min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--glass);display:flex;flex-direction:column;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.fmp.act{border-color:rgba(201,167,255,.65);box-shadow:0 0 0 1px rgba(201,167,255,.25)}
+.fmp .hd{padding:8px 10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.fmp .roots{display:flex;gap:6px;align-items:center}.fmp .roots button{padding:4px 10px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--mut);font-size:12.5px}
+.fmp .roots button.on{color:var(--tx);background:rgba(150,110,255,.22);border-color:rgba(201,167,255,.5)}
+.fmp .roots .cnt{margin-left:auto;font-size:11.5px;color:var(--mut)}
+.fmp .path{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);min-width:0}
+.fmp .path .up{flex:none;width:30px;height:28px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--tx);font-size:15px}
+.fmp .path span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
+.fmp>.hd,.fmp>.ls{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.fmp .ls{overflow-y:auto;overflow-x:hidden;height:calc(100vh - 600px);height:calc(100dvh - 600px);min-height:260px}
+.fmp .fr{touch-action:pan-y;user-select:none;-webkit-user-select:none;display:flex;align-items:center;gap:9px;padding:9px 10px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13.5px}
+.fmp .fr:hover{background:rgba(255,255,255,.04)}
+.inprog{flex:none;width:150px;align-self:center;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.inprog small{font-size:11px;color:var(--mut);white-space:nowrap}
+.ipb{width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;position:relative}
+.ipb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .6s ease}
+.ipb.ind i{animation:ipbmove 1.3s ease-in-out infinite}
+@keyframes ipbmove{0%{left:-35%}100%{left:100%}}
+@media (max-width:600px){.inprog{width:96px}}
+.ingo-row{cursor:pointer}.ingo-row:hover{background:rgba(255,255,255,.05)}.inr .ingo{flex:none;align-self:center}.fmp .fr.sel{background:rgba(150,110,255,.2)}
+.fmp .fr .ck{width:20px;height:20px;border-radius:6px;border:1.6px solid var(--mut);flex:none;display:flex;align-items:center;justify-content:center;font-size:12px}
+.fmp .fr.sel .ck{background:var(--acc);border-color:var(--acc);color:#120c24}
+.fmp .fr .ic{flex:none;width:22px;text-align:center}
+.fmp .fr .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fmp .fr .sz{flex:none;font-size:11.5px;color:var(--mut)}
+.fmp .note{padding:16px;color:var(--mut);font-size:13px;text-align:center}
+.fmbar{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--glass2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:3}
+.fmbar .info{flex:1 1 100%;font-size:12px;color:var(--mut);padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fmbar .btn{padding:7px 12px;font-size:13px}.fmbar .btn:disabled{opacity:.4}
+#fmjob .job{margin:0 0 10px}
+@media (max-width:819px){.fmtabs{display:flex}.fmwrap{grid-template-columns:minmax(0,1fr)}.fmp:not(.act){display:none}.fmp .ls{height:calc(100dvh - 560px)}}
 /* ---------- 歌词解读面板 ---------- */
 .aibtn{top:136px}
 .aip{position:fixed;z-index:60;right:0;top:0;bottom:0;width:min(440px,100vw);transform:translateX(105%);transition:transform .3s ease;background:var(--glass2);border-left:1px solid var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);display:flex;flex-direction:column;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
@@ -356,28 +521,115 @@ html[data-theme=dark] #side button.on{background:#2d2840;box-shadow:none}
 </style>
 </head>
 <body>
+<script>
+/* 界面语言：中文 / English / 日本語。界面里的字是直接写在代码里的中文，这里按对照表把屏幕上的字换掉（歌名、歌手、歌词、你自己起的歌单名不换） */
+(function () {
+  var L = 'zh'; try { L = localStorage.getItem('sm_lang') || 'zh'; } catch (e) {}
+  window.LANG = L; if (L === 'zh') return;
+  var k = L === 'ja' ? 1 : 0, D = {"群星音乐": ["Starry Music", "群星ミュージック"], "导航": ["Navigation", "ナビ"], "一直显示在左边": ["Keep pinned on the left", "左に固定表示"], "固定": ["Pin", "固定"], "听歌": ["Listen", "リスニング"], "资料库": ["Library", "ライブラリ"], "导入": ["Import", "取り込み"], "整理": ["Organize", "整理"], "播放器存储，点开看详细": ["Player storage — tap for details", "プレーヤーの容量（タップで詳細）"], "菜单": ["Menu", "メニュー"], "连接中": ["Connecting", "接続中"], "设置": ["Settings", "設定"], "清空": ["Clear", "クリア"], "全部": ["All", "すべて"], "歌名": ["Title", "曲名"], "歌手": ["Artist", "アーティスト"], "专辑": ["Album", "アルバム"], "文件夹": ["Folder", "フォルダ"], "歌词": ["Lyrics", "歌詞"], "清空队列（保留正在放的）": ["Clear queue (keep current song)", "キューをクリア（再生中の曲は残す）"], "缺信息的歌": ["Missing info", "情報不足の曲"], "新导入": ["Newly imported", "新しく取り込んだ曲"], "选文件夹": ["Pick a folder", "フォルダを選ぶ"], "上传到这里": ["Upload here", "ここにアップロード"], "新建文件夹": ["New folder", "新しいフォルダ"], "刷新": ["Refresh", "更新"], "左栏": ["Left pane", "左ペイン"], "右栏": ["Right pane", "右ペイン"], "打开播放页": ["Open player", "プレーヤーを開く"], "打开播放队列": ["Open queue", "再生キューを開く"], "点一下看播放队列": ["Tap to see the queue", "タップで再生キュー"], "播放队列": ["Queue", "再生キュー"], "播放顺序": ["Play order", "再生順"], "上一首": ["Previous", "前の曲"], "播放/暂停": ["Play / Pause", "再生／一時停止"], "下一首": ["Next", "次の曲"], "睡眠定时": ["Sleep timer", "スリープタイマー"], "音量": ["Volume", "音量"], "静音": ["Mute", "ミュート"], "小声": ["Quieter", "小さく"], "大声": ["Louder", "大きく"], "响度": ["Loudness", "ラウドネス"], "换歌词": ["Change lyrics", "歌詞を変更"], "解读": ["Explain", "解説"], "✦ 解读": ["✦ Explain", "✦ 解説"], "歌词解读": ["Lyrics explained", "歌詞の解説"], "联系我的近况": ["Relate to my life", "自分の近況と結びつける"], "关闭": ["Close", "閉じる"], "整首意境": ["Whole song", "曲全体"], "这一句": ["This line", "この一行"], "照进自己": ["About me", "自分に重ねる"], "播放页": ["Player", "プレーヤー"], "收起播放页": ["Close player", "プレーヤーを閉じる"], "黑胶": ["Vinyl", "レコード"], "歌词视频": ["Lyrics", "歌詞"], "星空": ["Starry", "星空"], "解读歌词": ["Explain lyrics", "歌詞を解説"], "回到当前这句": ["Back to current line", "現在の行へ戻る"], "播放或暂停": ["Play or pause", "再生または一時停止"], "出错了": ["Something went wrong", "エラーが発生しました"], "正在播放": ["Now playing", "再生中"], "队列": ["Queue", "キュー"], "听歌统计": ["Listening stats", "再生統計"], "为你推荐": ["For you", "おすすめ"], "曲库": ["Library", "ライブラリ"], "歌单": ["Playlists", "プレイリスト"], "导入新歌": ["Import songs", "新曲の取り込み"], "文件传输": ["File transfer", "ファイル転送"], "文件管理": ["Files", "ファイル管理"], "补全信息": ["Fix song info", "曲情報の補完"], "专辑缺歌": ["Missing tracks", "アルバムの欠け曲"], "转成 flac": ["Convert to FLAC", "FLAC に変換"], "自动整理": ["Auto-organize", "自動整理"], "音质升级": ["Quality upgrade", "音質アップグレード"], "重复歌曲": ["Duplicates", "重複曲"], "播放器存储": ["Player storage", "プレーヤーの容量"], "更多": ["More", "その他"], "播放": ["Play", "再生"], "正在导入": ["Importing", "取り込み中"], "存储卡": ["SD card", "SDカード"], "播放器": ["Player", "プレーヤー"], "快满了": ["Almost full", "残りわずか"], "取消": ["Cancel", "キャンセル"], "确定": ["OK", "OK"], "下一首播放": ["Play next", "次に再生"], "已排到下一首": ["Queued to play next", "次に再生します"], "加到队列末尾": ["Add to end of queue", "キューの最後に追加"], "已加到队列": ["Added to queue", "キューに追加しました"], "加到歌单…": ["Add to playlist…", "プレイリストに追加…"], "从播放器上删除": ["Delete from player", "プレーヤーから削除"], "确定删除": ["Delete", "削除する"], "正在删…": ["Deleting…", "削除中…"], "没删掉": ["Not deleted", "削除できませんでした"], "加到哪个歌单": ["Add to which playlist", "どのプレイリストに追加"], "新建歌单": ["New playlist", "新規プレイリスト"], "新歌单名字": ["New playlist name", "新しいプレイリスト名"], "开始播放": ["Now playing", "再生開始"], "全部歌曲": ["All songs", "すべての曲"], "流派": ["Genres", "ジャンル"], "机器上的歌单": ["Player playlists", "プレーヤーのプレイリスト"], "搜索": ["Search", "検索"], "全部播放": ["Play all", "すべて再生"], "全部加到队列": ["Add all to queue", "すべてキューに追加"], "全部加到歌单": ["Add all to playlist", "すべてプレイリストに追加"], "再到歌词里找找…": ["Searching lyrics too…", "歌詞からも検索中…"], "加载中…": ["Loading…", "読み込み中…"], "读取歌单…": ["Loading playlists…", "プレイリストを読み込み中…"], "自动歌单，按听歌记录每天更新": ["Auto playlist, updated daily from your listening", "自動プレイリスト（再生履歴から毎日更新）"], "只在群星里": ["Only in Starry", "群星のみ"], "在 CA1000T 上": ["On CA1000T", "CA1000T 上"], "还没有歌单": ["No playlists yet", "プレイリストはまだありません"], "播放全部": ["Play all", "すべて再生"], "改名": ["Rename", "名前を変更"], "删除歌单": ["Delete playlist", "プレイリストを削除"], "加到队列": ["Add to queue", "キューに追加"], "从这首开始放": ["Play from here", "ここから再生"], "上移": ["Move up", "上へ"], "下移": ["Move down", "下へ"], "移到最前": ["Move to top", "先頭へ"], "移到最后": ["Move to bottom", "最後へ"], "从歌单里移除": ["Remove from playlist", "プレイリストから削除"], "已移除": ["Removed", "削除しました"], "已调整顺序": ["Reordered", "並べ替えました"], "已写回 CA1000T": ["Saved to CA1000T", "CA1000T に保存しました"], "新名字": ["New name", "新しい名前"], "已改名": ["Renamed", "名前を変更しました"], "已删除": ["Deleted", "削除しました"], "还剩约": ["About", "残り約"], "分钟": ["min", "分"], "正在放的": ["Now playing", "再生中の曲"], "◎ 正在放的": ["◎ Now playing", "◎ 再生中の曲"], "多选": ["Select", "選択"], "☑ 多选": ["☑ Select", "☑ 選択"], "存成歌单": ["Save as playlist", "プレイリストに保存"], "♫ 存成歌单": ["♫ Save as playlist", "♫ プレイリストに保存"], "清掉已放过的": ["Clear played", "再生済みを削除"], "✓ 清掉已放过的": ["✓ Clear played", "✓ 再生済みを削除"], "移除": ["Remove", "削除"], "全选": ["Select all", "すべて選択"], "删除": ["Delete", "削除"], "完成": ["Done", "完了"], "现在放这首": ["Play now", "今すぐ再生"], "▶ 现在放这首": ["▶ Play now", "▶ 今すぐ再生"], "下一首放": ["Play next", "次に再生"], "⤵ 下一首放": ["⤵ Play next", "⤵ 次に再生"], "从队列移除": ["Remove from queue", "キューから削除"], "✕ 从队列移除": ["✕ Remove from queue", "✕ キューから削除"], "↑ 上移": ["↑ Move up", "↑ 上へ"], "↓ 下移": ["↓ Move down", "↓ 下へ"], "⇈ 移到最前": ["⇈ Move to top", "⇈ 先頭へ"], "⇊ 移到最后": ["⇊ Move to bottom", "⇊ 最後へ"], "♫ 加到歌单…": ["♫ Add to playlist…", "♫ プレイリストに追加…"], "▶ 播放": ["▶ Play", "▶ 再生"], "⤵ 下一首播放": ["⤵ Play next", "⤵ 次に再生"], "＋ 加到队列末尾": ["＋ Add to end of queue", "＋ キューの最後に追加"], "🗑 从播放器上删除": ["🗑 Delete from player", "🗑 プレーヤーから削除"], "＋ 新建歌单": ["＋ New playlist", "＋ 新規プレイリスト"], "▶ 全部播放": ["▶ Play all", "▶ すべて再生"], "＋ 加到队列": ["＋ Add to queue", "＋ キューに追加"], "＋ 全部加到队列": ["＋ Add all to queue", "＋ すべてキューに追加"], "♫ 全部加到歌单": ["♫ Add all to playlist", "♫ すべてプレイリストに追加"], "↻ 换一批": ["↻ Another set", "↻ 別の候補"], "队列是空的": ["The queue is empty", "キューは空です"], "清空队列？": ["Clear the queue?", "キューをクリアしますか？"], "清空（保留正在放的）": ["Clear (keep current song)", "クリア（再生中の曲は残す）"], "清掉": ["Clear", "削除"], "先勾几首": ["Select some songs first", "先に曲を選んでください"], "放到下一首": ["Play next", "次に再生"], "待分类": ["Unsorted", "未分類"], "设备": ["Device", "デバイス"], "去授权": ["Grant access", "許可する"], "读取中…": ["Loading…", "読み込み中…"], "这台设备": ["This device", "このデバイス"], "上一层": ["Up one level", "上の階層"], "空文件夹": ["Empty folder", "空のフォルダ"], "对面": ["Other side", "反対側"], "全不选": ["Select none", "選択解除"], "反选": ["Invert", "反転"], "复制到对面": ["Copy to other side", "反対側へコピー"], "移动到对面": ["Move to other side", "反対側へ移動"], "改好了": ["Done", "変更しました"], "新文件夹名字": ["New folder name", "新しいフォルダ名"], "播放器上": ["On the player", "プレーヤー上"], "这台设备上": ["On this device", "このデバイス上"], "删了找不回来": ["This can't be undone", "元に戻せません"], "复制": ["Copy", "コピー"], "移动": ["Move", "移動"], "放进导入队列": ["Add to import queue", "取り込みキューに追加"], "放进导入队列了": ["Added to import queue", "取り込みキューに追加しました"], "进行中": ["In progress", "進行中"], "出错": ["Error", "エラー"], "已取消": ["Cancelled", "キャンセルしました"], "跳过": ["Skip", "スキップ"], "秒": ["s", "秒"], "收起": ["Collapse", "閉じる"], "失败": ["Failed", "失敗"], "下载": ["Download", "ダウンロード"], "以后再说": ["Later", "あとで"], "网络出错": ["Network error", "ネットワークエラー"], "下载失败": ["Download failed", "ダウンロード失敗"], "连接中断": ["Connection lost", "接続が切れました"], "正在找歌词…": ["Looking for lyrics…", "歌詞を探しています…"], "自己搜歌词": ["Search lyrics myself", "自分で歌詞を検索"], "这首设成了不显示歌词": ["Lyrics are hidden for this song", "この曲は歌詞を表示しない設定です"], "换一个 / 恢复": ["Change / restore", "変更／元に戻す"], "两个歌词站都没有这首": ["Neither lyrics site has this song", "どちらの歌詞サイトにもありません"], "没找到这首的歌词": ["No lyrics found for this song", "この曲の歌詞が見つかりません"], "纯音乐，请欣赏": ["Instrumental — enjoy", "インストゥルメンタルです"], "来源": ["Source", "ソース"], "恢复自动匹配": ["Back to automatic", "自動マッチに戻す"], "这首不显示歌词（纯音乐等）": ["Hide lyrics for this song (instrumental, etc.)", "この曲の歌詞を表示しない（インストなど）"], "已恢复自动匹配": ["Back to automatic matching", "自動マッチに戻しました"], "这首以后不显示歌词": ["Lyrics hidden for this song", "この曲の歌詞は表示しません"], "时长对得上": ["Length matches", "長さが一致"], "网易云": ["NetEase", "NetEase"], "逐行同步": ["Line-synced", "行ごとに同期"], "无时间轴": ["Not synced", "同期なし"], "纯音乐": ["Instrumental", "インスト"], "查询中…": ["Looking up…", "検索中…"], "没查到释义": ["No definition found", "意味が見つかりません"], "生词本": ["Word list", "単語帳"], "返回": ["Back", "戻る"], "曲序": ["Track no.", "トラック番号"], "年份": ["Year", "年"], "返回列表": ["Back to list", "リストに戻る"], "封面": ["Cover", "ジャケット"], "换成新封面": ["Use new cover", "新しいジャケットにする"], "换一个": ["Pick another", "別の候補"], "不要封面": ["No cover", "ジャケットなし"], "保留原样": ["Keep as is", "そのまま"], "写入选中的": ["Write selected", "選んだ曲に書き込む"], "写入": ["Write", "書き込む"], "开始写入": ["Start writing", "書き込み開始"], "准备中…": ["Preparing…", "準備中…"], "停下": ["Stop", "停止"], "写完了": ["Done", "完了"], "成功": ["Done", "成功"], "检查": ["Check", "チェック"], "齐了": ["Complete", "揃っています"], "没查过": ["Not checked", "未チェック"], "正在解压": ["Unzipping", "解凍中"], "新的": ["New", "新規"], "原来就有": ["Already there", "既存"], "正在传": ["Transferring", "転送中"], "已传到播放器": ["Sent to player", "プレーヤーに転送済み"], "已忽略": ["Ignored", "無視"], "传到播放器": ["Send to player", "プレーヤーに転送"], "网易云下载": ["NetEase downloads", "NetEase のダウンロード"], "发现新歌": ["New songs found", "新しい曲を発見"], "补信息": ["Fix info", "情報を補完"], "正在处理": ["Processing", "処理中"], "手机": ["Phone", "スマホ"], "电脑": ["Computer", "パソコン"], "百度网盘": ["Baidu Netdisk", "Baidu Netdisk"], "保存": ["Save", "保存"], "忽略": ["Ignore", "無視"], "自动传": ["Send automatically", "自動で転送"], "先问我": ["Ask me first", "先に確認"], "只列出来": ["Just list them", "一覧に出すだけ"], "自动传到播放器": ["Sending to player automatically", "プレーヤーへ自動転送"], "现在查": ["Check now", "今すぐ確認"], "先不传": ["Not now", "今は送らない"], "全部传到播放器": ["Send all to player", "すべてプレーヤーに転送"], "重试": ["Retry", "再試行"], "看全部": ["Show all", "すべて表示"], "现在没有新歌。": ["No new songs right now.", "新しい曲はありません。"], "网易云音乐": ["NetEase Cloud Music", "NetEase Cloud Music"], "查看中…": ["Checking…", "確認中…"], "开始处理": ["Start", "処理開始"], "好，开始传": ["OK, send them", "送信する"], "开始解压": ["Unzip", "解凍開始"], "按歌手、专辑自动整理": ["Organize by artist and album", "アーティスト・アルバムで自動整理"], "生成整理方案": ["Make a plan", "整理プランを作成"], "先重新读一遍曲库": ["Re-read the library first", "先にライブラリを再読み込み"], "撤销上次整理": ["Undo last organize", "前回の整理を取り消す"], "撤销": ["Undo", "取り消す"], "开始整理": ["Start organizing", "整理を開始"], "撤销整理": ["Undo organize", "整理を取り消す"], "删除重复": ["Delete duplicates", "重複を削除"], "停了": ["Stopped", "停止しました"], "无损": ["Lossless", "ロスレス"], "有损": ["Lossy", "ロッシー"], "没找到": ["Not found", "見つかりません"], "全部重新查": ["Re-check all", "すべて再チェック"], "重新查": ["Re-check", "再チェック"], "还没查": ["Not checked yet", "未チェック"], "正在查": ["Checking", "チェック中"], "查完了": ["Done", "完了"], "换换口味，来点最近没怎么听的": ["Something different — songs I haven't played lately", "気分転換、最近あまり聴いていない曲"], "安静一点，适合学习 / 写作业": ["Something calm for studying", "静かめ、勉強用"], "燃一点，提提神": ["Something upbeat", "アップテンポで元気に"], "古风": ["Chinese traditional style", "中華風"], "睡前听的": ["For bedtime", "寝る前に"], "英文歌": ["English songs", "英語の曲"], "和我最近单曲循环的那几首类似的": ["Like the songs I've been looping", "最近リピートしている曲に似たもの"], "✦ 帮我推荐": ["✦ Recommend", "✦ おすすめして"], "帮我推荐": ["Recommend", "おすすめして"], "不说了，直接按最近听的推": ["Just go by what I've been playing", "最近聴いた曲から選んで"], "看看你最近在听什么…": ["Checking what you've been playing…", "最近聴いている曲を確認中…"], "你最近常听": ["You've been playing", "最近よく聴いている"], "最近没怎么听": ["Not played lately", "最近あまり聴いていない"], "换换口味": ["Something different", "気分転換"], "你曲库里的": ["From your library", "ライブラリから"], "按你最近 30 天的口味挑的": ["Picked from your last 30 days", "直近30日の好みから選びました"], "给你挑的": ["Picked for you", "あなたへのおすすめ"], "曲库里没有、可能会喜欢": ["Not in your library, you might like", "ライブラリにないけれど気に入りそうな曲"], "最近 7 天": ["Last 7 days", "直近7日"], "最近 30 天": ["Last 30 days", "直近30日"], "最近一年": ["Last year", "直近1年"], "一年": ["Year", "1年"], "7 天": ["7 days", "7日"], "30 天": ["30 days", "30日"], "有听歌的日子": ["Days with listening", "聴いた日数"], "每天听歌": ["Daily listening", "毎日の再生"], "点方块看那天": ["Tap a square to see that day", "マスをタップでその日を表示"], "一天里什么时候听": ["Time of day", "一日のうちいつ聴くか"], "从现在开始记": ["Recording from now on", "今から記録します"], "听得最多的歌": ["Top songs", "よく聴いた曲"], "听得最多的歌手": ["Top artists", "よく聴いたアーティスト"], "这段时间还没有听歌记录": ["No listening in this period yet", "この期間の再生記録はまだありません"], "没听": ["Didn't listen", "聴いていない"], "少": ["Less", "少"], "多": ["More", "多"], "音乐": ["Music", "音楽"], "其他": ["Other", "その他"], "播放器容量 GB": ["Player capacity (GB)", "プレーヤー容量（GB）"], "存储卡 GB": ["SD card (GB)", "SDカード（GB）"], "按格式": ["By format", "フォーマット別"], "占得最多的文件夹": ["Largest folders", "容量の大きいフォルダ"], "重新读一遍曲库再算": ["Re-read library and recount", "ライブラリを再読み込みして再計算"], "完全一样": ["Identical", "完全に同じ"], "同一首歌的不同文件": ["Same song, different files", "同じ曲の別ファイル"], "查找重复": ["Find duplicates", "重複を探す"], "正在比对…": ["Comparing…", "比較中…"], "没有重复的歌": ["No duplicates", "重複はありません"], "留这份": ["Keep this one", "これを残す"], "开始转换": ["Start converting", "変換開始"], "自动转": ["Convert automatically", "自動変換"], "转不了": ["Can't convert", "変換できません"], "正在转": ["Converting", "変換中"], "转好了": ["Converted", "変換済み"], "停": ["Stop", "停止"], "离线歌词": ["Offline lyrics", "オフライン歌詞"], "正在下载": ["Downloading", "ダウンロード中"], "下载完了": ["Download finished", "ダウンロード完了"], "停下了": ["Stopped", "停止しました"], "接着下载": ["Resume download", "続きをダウンロード"], "下载全部歌词": ["Download all lyrics", "すべての歌詞をダウンロード"], "极简深色": ["Minimal dark", "シンプル（ダーク）"], "浅色": ["Light", "ライト"], "主题": ["Theme", "テーマ"], "只改这台设备的样子": ["Only changes this device", "このデバイスの見た目だけ変わります"], "歌词里点英文单词查释义": ["Tap English words in lyrics to look them up", "歌詞の英単語をタップで意味を表示"], "显示歌词翻译": ["Show lyric translations", "歌詞の翻訳を表示"], "找不到歌词时自动听写": ["Auto-transcribe when no lyrics are found", "歌詞がない時は自動で書き起こす"], "播放页歌词跟着滚动": ["Lyrics follow playback", "歌詞を再生に合わせてスクロール"], "自动歌单写到播放器": ["Write auto playlists to the player", "自動プレイリストをプレーヤーに書き込む"], "解读歌词（DeepSeek）": ["Lyric explanations (DeepSeek)", "歌詞の解説（DeepSeek）"], "密钥": ["API key", "APIキー"], "接口地址": ["API endpoint", "APIのURL"], "模型": ["Model", "モデル"], "保存 AI 设置": ["Save AI settings", "AI 設定を保存"], "删掉密钥": ["Delete key", "キーを削除"], "已保存": ["Saved", "保存しました"], "设置已保存": ["Settings saved", "設定を保存しました"], "密钥删掉了": ["Key deleted", "キーを削除しました"], "连接": ["Connection", "接続"], "播放器 IP": ["Player IP", "プレーヤーの IP"], "空着就自动找": ["Leave empty to find automatically", "空欄なら自動で検出"], "群星地址": ["Starry hub address", "群星のアドレス"], "群星口令": ["Starry hub token", "群星のトークン"], "保存连接设置": ["Save connection", "接続設定を保存"], "已保存，正在重新连接播放器": ["Saved — reconnecting to the player", "保存しました。プレーヤーに再接続中"], "这周听得最多": ["Most played this week", "今週よく聴いた曲"], "这首没有找到歌词": ["No lyrics found for this song", "この曲の歌詞が見つかりません"], "没连上": ["Not connected", "未接続"], "顺序播放": ["In order", "順番に再生"], "列表循环": ["Repeat all", "全曲リピート"], "单曲循环": ["Repeat one", "1曲リピート"], "随机播放": ["Shuffle", "シャッフル"], "→ 顺序播放": ["→ In order", "→ 順番に再生"], "⟳ 列表循环": ["⟳ Repeat all", "⟳ 全曲リピート"], "① 单曲循环": ["① Repeat one", "① 1曲リピート"], "⤨ 随机播放": ["⤨ Shuffle", "⤨ シャッフル"], "播完这首就停": ["Stop after this song", "この曲で停止"], "睡眠": ["Sleep", "スリープ"], "这首放完就停": ["Stop after this song", "この曲が終わったら停止"], "关闭睡眠定时": ["Turn off sleep timer", "スリープタイマーを解除"], "已关闭睡眠定时": ["Sleep timer off", "スリープタイマーを解除しました"], "不支持": ["Not supported", "非対応"], "语言": ["Language", "言語"], "CD": ["CD", "CD"], "播放器音乐": ["Music on player", "プレーヤーの音楽"], "存储卡音乐": ["Music on SD card", "SDカードの音楽"], "装「播放器助手」可看剩余空间": ["Install the player helper to see free space", "「プレーヤーヘルパー」で空き容量を表示"], "中文": ["中文", "中文"], "剩": ["Free", "残り"], "只列出": ["List only", "一覧のみ"], "打开文件夹": ["Open folder", "フォルダを開く"], "等你处理": ["Waiting for you", "あなたの操作待ち"], "等下载完": ["Waiting for download", "ダウンロード待ち"], "个文件夹": ["folders", "フォルダ"], "上传": ["Upload", "アップロード"], "现在：": ["Now: ", "現在："], "↻ 让播放器更新曲库": ["↻ Refresh player library", "↻ プレーヤーのライブラリを更新"], "让播放器更新曲库": ["Refresh player library", "プレーヤーのライブラリを更新"], "我的收藏": ["Favorites", "お気に入り"], "收藏": ["Favorite", "お気に入り"], "♡ 收藏": ["♡ Favorite", "♡ お気に入りに追加"], "♥ 取消收藏": ["♥ Unfavorite", "♥ お気に入りから外す"], "已取消收藏": ["Removed from favorites", "お気に入りから外しました"], "取消收藏": ["Unfavorite", "お気に入りから外す"], "⇪ 导入到播放器": ["⇪ Import to player", "⇪ プレーヤーに取り込む"], "导入到播放器": ["Import to player", "プレーヤーに取り込む"], "↻ 同步": ["↻ Sync", "↻ 同期"], "还没和播放器同步": ["Not synced with the player yet", "まだプレーヤーと同期していません"], "正在写到播放器…": ["Writing to player…", "プレーヤーに書き込み中…"]};
+  document.documentElement.lang = L;
+  var P = [
+    [/^(\d+) 首$/, ['$1 songs', '$1 曲']], [/^(\d+) 首歌$/, ['$1 songs', '$1 曲']], [/^(\d+) 次$/, ['$1 plays', '$1 回']], [/^(\d+) 天$/, ['$1 days', '$1 日']],
+    [/^(\d+(?:\.\d+)?) 小时$/, ['$1 h', '$1 時間']], [/^(\d+) 分钟$/, ['$1 min', '$1 分']], [/^剩 (.+)$/, ['$1 left', '残り $1']],
+    [/^(\d+) 首 · (.+)$/, ['$1 songs · $2', '$1 曲 · $2']], [/^(\d+) 次播放 · (\d+) 首歌$/, ['$1 plays · $2 songs', '$1 回再生 · $2 曲']],
+    [/^(\d+) 天$/, ['$1 days', '$1 日']], [/^连续在听 · 最长 (\d+) 天$/, ['Day streak · best $1', '連続日数 · 最長 $1 日']],
+    [/^(最近 7 天|最近 30 天|最近一年|全部)听了$/, [function (m, a) { return ({ '最近 7 天': 'Last 7 days', '最近 30 天': 'Last 30 days', '最近一年': 'Last year', '全部': 'All time' })[a]; }, function (m, a) { return ({ '最近 7 天': '直近7日', '最近 30 天': '直近30日', '最近一年': '直近1年', '全部': '全期間' })[a]; }]],
+    [/^按「(.+)」和你最近听的挑的$/, ['Picked for “$1” and your recent listening', '「$1」と最近の再生から選びました']],
+    [/^选了 (\d+) 首$/, ['$1 selected', '$1 曲を選択']], [/^加了 (\d+) 首$/, ['Added $1', '$1 曲追加']], [/^移除了 (\d+) 首$/, ['Removed $1', '$1 曲削除']],
+    [/^(\d+)月$/, [function (m, a) { return 'JanFebMarAprMayJunJulAugSepOctNovDec'.substr((a - 1) * 3, 3); }, '$1月']],
+    [/^(\d+) 首 · 还剩约 (\d+) 分钟$/, ['$1 songs · about $2 min left', '$1 曲 · 残り約 $2 分']]
+  ];
+  var WD = { '一': ['Mon', '月'], '三': ['Wed', '水'], '五': ['Fri', '金'], '日': ['Sun', '日'] };
+  var keys = Object.keys(D).filter(function (x) { return x.length >= 4; }).sort(function (a, b) { return b.length - a.length; });
+  var ZH = /[一-鿿]/;
+  function tr(t, wd) {
+    var a = t.trim(); if (!a || !ZH.test(a)) return null;
+    var r = D[a] ? D[a][k] : null;
+    if (r == null && wd && WD[a]) r = WD[a][k];
+    if (r == null) for (var i = 0; i < P.length; i++) if (P[i][0].test(a)) { r = a.replace(P[i][0], P[i][1][k]); break; }
+    if (r == null) { var b = a; for (var j = 0; j < keys.length; j++) if (b.indexOf(keys[j]) >= 0) b = b.split(keys[j]).join(D[keys[j]][k]); if (b !== a) r = b; }
+    return r == null ? null : t.replace(a, r);
+  }
+  var SKIP = '#lyr,#npl,.lines,.row .t,.rk .t,#tt,#ta,.meta,.mini,#splash,textarea,[data-notr],script,style,.why,.wcard,#aibody';
+  function el(e) { return e.nodeType === 1 ? e : e.parentElement; }
+  function run(root) {
+    if (!root) return; var r0 = el(root); if (!r0 || (r0.closest && r0.closest(SKIP))) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, todo = [];
+    while ((n = w.nextNode())) todo.push(n);
+    todo.forEach(function (n) { var p = n.parentElement; if (!p || p.closest(SKIP)) return; var v = tr(n.nodeValue, !!p.closest('.hm,.wd')); if (v != null && v !== n.nodeValue) n.nodeValue = v; });
+    var els = root.querySelectorAll ? root.querySelectorAll('[placeholder],[title],[aria-label]') : [];
+    Array.prototype.forEach.call(els, function (e) { if (e.closest(SKIP) && e.tagName !== 'TEXTAREA') return; ['placeholder', 'title', 'aria-label'].forEach(function (at) { var v = e.getAttribute(at); if (v) { var x = tr(v); if (x != null && x !== v) e.setAttribute(at, x); } }); });
+  }
+  window.trUI = tr;
+  var busy = false, mo = new MutationObserver(function (ms) { if (busy) return; busy = true; try { ms.forEach(function (m) { if (m.type === 'characterData') run(m.target.parentNode); else m.addedNodes.forEach(function (x) { run(x); }); }); } finally { busy = false; } });
+  document.addEventListener('DOMContentLoaded', function () { run(document.body); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); });
+})();
+</script>
+<div id="splash" aria-hidden="true"><div class="sp-note" id="spnote"><svg viewBox="0 0 46.24 46.24" aria-hidden="true"><polygon class="nh" points="27.05,32.25 24.62,39.59 13.77,43.24 8.19,37.36 15.23,29.7"/><path class="nl" d="M27.05 32.25L24.62 39.59 M24.62 39.59L13.77 43.24 M13.77 43.24L8.19 37.36 M8.19 37.36L15.23 29.7 M15.23 29.7L27.05 32.25 M27.05 32.25L26.55 24.0 M26.55 24.0L26.75 13.0 M26.75 13.0L26.55 3.0 M26.55 3.0L34.05 8.5 M34.05 8.5L38.05 16.5 M38.05 16.5L36.05 23.5"/><g class="ns"><path d="M24.05 32.25L27.05 31.80L30.05 32.25L27.05 32.70ZM27.05 29.25L27.50 32.25L27.05 35.25L26.60 32.25Z"/><circle cx="27.05" cy="32.25" r="0.95"/><circle cx="24.62" cy="39.59" r="0.6"/><path d="M10.77 43.24L13.77 42.79L16.77 43.24L13.77 43.69ZM13.77 40.24L14.22 43.24L13.77 46.24L13.32 43.24Z"/><circle cx="13.77" cy="43.24" r="0.95"/><circle cx="8.19" cy="37.36" r="0.6"/><circle cx="15.23" cy="29.7" r="0.6"/><circle cx="26.55" cy="24.0" r="0.6"/><circle cx="26.75" cy="13.0" r="0.6"/><path d="M23.55 3.0L26.55 2.55L29.55 3.0L26.55 3.45ZM26.55 0.00L27.00 3.0L26.55 6.00L26.10 3.0Z"/><circle cx="26.55" cy="3.0" r="0.95"/><circle cx="34.05" cy="8.5" r="0.6"/><path d="M35.05 16.5L38.05 16.05L41.05 16.5L38.05 16.95ZM38.05 13.50L38.50 16.5L38.05 19.50L37.60 16.5Z"/><circle cx="38.05" cy="16.5" r="0.95"/><circle cx="36.05" cy="23.5" r="0.6"/></g></svg></div><div class="sp-t" id="spt"><b>群星音乐</b><i>Starry Music</i><span id="sptag">手机遥控 DLNA 播放器 · 同步歌词 · 曲库 · 歌单</span><div class="sp-bar"><i></i></div></div></div>
+<script>
+/* 启动画面：照着封面排（横屏：字在左、音符在右；竖屏：音符在上、字在下），1.3 秒后音符缩小飞到左上角的标志上 */
+(function () {
+  var sp = document.getElementById('splash'), q = new URLSearchParams(location.search);
+  var app = q.get('app') === '1', once = false; try { once = sessionStorage.getItem('sm_sp') === '1'; sessionStorage.setItem('sm_sp', '1'); } catch (e) {}
+  if (q.get('embed') || (!app && once)) { sp.remove(); return; }
+  var W = innerWidth, H = innerHeight, land = W > H * 1.05, n = document.getElementById('spnote'), t = document.getElementById('spt');
+  if (window.LANG === 'en') { t.querySelector('b').textContent = 'Starry Music'; t.querySelector('i').textContent = '群星音乐'; document.getElementById('sptag').textContent = 'Remote for your DLNA player · Synced lyrics · Library · Playlists'; }
+  if (window.LANG === 'ja') { t.querySelector('b').textContent = '群星ミュージック'; t.querySelector('i').textContent = 'Starry Music'; document.getElementById('sptag').textContent = 'DLNA プレーヤーをスマホで操作 · 同期歌詞 · ライブラリ · プレイリスト'; }
+  for (var i = 0; i < 110; i++) { var s = document.createElement('i'); s.className = 'sp-st'; var r = Math.random() < .9 ? 1 + Math.random() * 1.2 : 2.4; s.style.cssText = 'left:' + (Math.random() * 100) + '%;top:' + (Math.random() * 100) + '%;width:' + r + 'px;height:' + r + 'px;animation-delay:' + (Math.random() * 2.6) + 's'; sp.appendChild(s); }
+  [['70%', '35%', '60vmax', '#8a62ff', .55], ['88%', '75%', '40vmax', '#ff8fc8', .28], ['55%', '12%', '34vmax', '#6fb6ff', .22]].forEach(function (b) { var e = document.createElement('i'); e.className = 'neb'; e.style.cssText = 'left:' + b[0] + ';top:' + b[1] + ';width:' + b[2] + ';height:' + b[2] + ';margin:calc(' + b[2] + ' / -2) 0 0 calc(' + b[2] + ' / -2);background:' + b[3] + ';opacity:' + b[4]; sp.insertBefore(e, sp.firstChild); });
+  var ns = land ? Math.min(H * .62, W * .34) : Math.min(W * .62, H * .36), fs = land ? Math.min(W * .075, H * .15) : Math.min(W * .13, 64);
+  n.style.width = n.style.height = ns + 'px';
+  if (land) { n.style.left = (W * .74 - ns / 2) + 'px'; n.style.top = (H * .5 - ns / 2) + 'px'; t.style.left = (W * .075) + 'px'; t.style.top = (H * .5) + 'px'; t.style.transform = 'translateY(-50%)'; t.style.width = (W * .5) + 'px'; }
+  else { n.style.left = (W / 2 - ns / 2) + 'px'; n.style.top = (H * .2) + 'px'; t.style.left = '8vw'; t.style.right = '8vw'; t.style.top = (H * .2 + ns + 28) + 'px'; t.style.textAlign = 'center'; }
+  t.querySelector('b').style.fontSize = fs + 'px'; t.querySelector('i').style.fontSize = (fs * .34) + 'px'; t.querySelector('span').style.fontSize = Math.max(13, fs * .2) + 'px';
+  var done = false;
+  function fly() {
+    if (done) return; done = true; sp.classList.add('fly');
+    var side = document.getElementById('side'), lg = document.getElementById('logo'), tg = null;
+    var sideShown = side && getComputedStyle(side).transform === 'none' || document.body.classList.contains('pin') && innerWidth >= 820;
+    if (lg && sideShown) tg = lg.getBoundingClientRect(); else { var m = document.getElementById('menu'); if (m) tg = m.getBoundingClientRect(); }
+    var r = n.getBoundingClientRect();
+    if (tg && tg.width) { var k = tg.width / r.width; n.style.transform = 'translate(' + (tg.left - r.left) + 'px,' + (tg.top - r.top) + 'px) scale(' + k + ')'; }
+    else n.style.transform = 'scale(.1)';
+    setTimeout(function () { sp.classList.add('out'); }, 520);
+    setTimeout(function () { if (lg) { lg.classList.remove('pulse'); void lg.offsetWidth; lg.classList.add('pulse'); } sp.remove(); }, 1150);
+  }
+  sp.addEventListener('click', fly);
+  window.addEventListener('load', function () { setTimeout(fly, 1300); });
+  setTimeout(fly, 3500);   // 万一 load 迟迟不来
+})();
+</script>
 <canvas id="sky"></canvas>
+<div id="scrim"></div>
 <aside id="side" aria-label="导航">
-  <div class="brand">群星音乐</div>
-  <div class="ng">听歌</div><button data-p="lyrics"></button><button data-p="queue"></button>
-  <div class="ng">资料库</div><button data-p="lib"></button><button data-p="pl"></button>
-  <div class="ng">导入</div><button data-p="inbox"></button><button data-p="xfer"></button>
-  <div class="ng">整理</div><button data-p="meta"></button><button data-p="albums"></button><button data-p="flac"></button>
-  <div style="flex:1"></div><button data-p="set"></button>
+  <div class="top"><div class="brand"><span class="logo" id="logo"><svg viewBox="0 0 46.24 46.24" aria-hidden="true"><polygon class="nh" points="27.05,32.25 24.62,39.59 13.77,43.24 8.19,37.36 15.23,29.7"/><path class="nl" d="M27.05 32.25L24.62 39.59 M24.62 39.59L13.77 43.24 M13.77 43.24L8.19 37.36 M8.19 37.36L15.23 29.7 M15.23 29.7L27.05 32.25 M27.05 32.25L26.55 24.0 M26.55 24.0L26.75 13.0 M26.75 13.0L26.55 3.0 M26.55 3.0L34.05 8.5 M34.05 8.5L38.05 16.5 M38.05 16.5L36.05 23.5"/><g class="ns"><path d="M24.05 32.25L27.05 31.80L30.05 32.25L27.05 32.70ZM27.05 29.25L27.50 32.25L27.05 35.25L26.60 32.25Z"/><circle cx="27.05" cy="32.25" r="0.95"/><circle cx="24.62" cy="39.59" r="0.6"/><path d="M10.77 43.24L13.77 42.79L16.77 43.24L13.77 43.69ZM13.77 40.24L14.22 43.24L13.77 46.24L13.32 43.24Z"/><circle cx="13.77" cy="43.24" r="0.95"/><circle cx="8.19" cy="37.36" r="0.6"/><circle cx="15.23" cy="29.7" r="0.6"/><circle cx="26.55" cy="24.0" r="0.6"/><circle cx="26.75" cy="13.0" r="0.6"/><path d="M23.55 3.0L26.55 2.55L29.55 3.0L26.55 3.45ZM26.55 0.00L27.00 3.0L26.55 6.00L26.10 3.0Z"/><circle cx="26.55" cy="3.0" r="0.95"/><circle cx="34.05" cy="8.5" r="0.6"/><path d="M35.05 16.5L38.05 16.05L41.05 16.5L38.05 16.95ZM38.05 13.50L38.50 16.5L38.05 19.50L37.60 16.5Z"/><circle cx="38.05" cy="16.5" r="0.95"/><circle cx="36.05" cy="23.5" r="0.6"/></g></svg></span>群星音乐</div><button class="pinb" id="pinb" title="一直显示在左边">固定</button></div>
+  <div class="ng">听歌</div><button data-p="lyrics"></button><button data-p="queue"></button><button data-p="rec"></button><button data-p="stats"></button>
+  <div class="ng">资料库</div><button data-p="lib"></button><button data-p="fav"></button><button data-p="pl"></button>
+  <div class="ng">导入</div><button data-p="inbox"></button><button data-p="fm"></button><button data-p="xfer"></button>
+  <div class="ng">整理</div><button data-p="meta"></button><button data-p="org"></button><button data-p="dup"></button><button data-p="up"></button><button data-p="albums"></button><button data-p="flac"></button>
+  <div style="flex:1"></div><div id="sspace" title="播放器存储，点开看详细"></div><button data-p="set"></button>
 </aside>
-<header><h1 id="ptitle">群星音乐</h1><span id="conn" style="font-size:12px;color:var(--mut)"><span class="dot"></span>连接中</span><button class="gear" id="gear" aria-label="设置"></button></header>
+<header><button id="menu" aria-label="菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1 id="ptitle">群星音乐</h1><span id="conn" style="font-size:12px;color:var(--mut)"><span class="dot"></span>连接中</span><button class="gear" id="gear" aria-label="设置"></button></header>
 <main>
   <section id="s-lyrics" class="on"><div id="lyr"><p class="note">还没有在播的歌。去「曲库」或「歌单」点一首</p></div></section>
-  <section id="s-lib"><div class="crumb" id="crumb"></div><div class="bar2" id="libbar"></div><div id="list" class="list"></div></section>
+  <section id="s-lib"><div class="lsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="lq" type="search" placeholder="搜歌名、歌手、专辑、文件夹，或一句歌词" autocomplete="off" enterkeyhint="search"><button id="lqx" aria-label="清空" style="display:none">✕</button></div><div class="seg" id="lqf"><button class="btn on" data-f="all">全部</button><button class="btn" data-f="title">歌名</button><button class="btn" data-f="artist">歌手</button><button class="btn" data-f="album">专辑</button><button class="btn" data-f="path">文件夹</button><button class="btn" data-f="lyrics">歌词</button></div><div class="crumb" id="crumb"></div><div class="bar2" id="libbar"></div><div id="list" class="list"></div></section>
   <section id="s-pl"><div id="plview"></div></section>
+  <section id="s-fav"><div id="fvview"></div></section>
+  <section id="s-stats"><div id="stview"></div></section>
+  <section id="s-rec"><div id="rcview"></div></section>
   <section id="s-queue"><div class="bar2"><button class="btn sm" onclick="qClear()">清空队列（保留正在放的）</button></div><div id="qlist" class="list"></div></section>
   <section id="s-meta"><div class="seg" id="mseg"><button class="btn sm on" data-k="missing">缺信息的歌</button><button class="btn sm" data-k="imports">新导入</button><button class="btn sm" data-k="dir">选文件夹</button></div><div id="mview"></div></section>
   <section id="s-xfer"><div class="crumb" id="fcrumb"></div><div class="bar2"><button class="btn pri" onclick="$('#upf').click()">⬆ 上传到这里</button><button class="btn" onclick="mkdir()">新建文件夹</button><button class="btn" onclick="fls()">刷新</button><input id="upf" type="file" multiple hidden></div>
     <div id="jobs"></div><div id="flist" class="list"></div>
     <p class="hint" id="xhint">传输经过电脑上的群星中转：这台设备 ⇄ 群星 ⇄ CA1000T。需要 CA1000T 开着 AK File Drop、不息屏。</p></section>
+  <section id="s-fm"><div id="fmtop"></div>
+    <div class="fmtabs"><button data-s="L">左栏</button><button data-s="R">右栏</button></div>
+    <div id="fmjob"></div>
+    <div class="fmwrap"><div class="fmp" id="fmL" data-s="L"></div><div class="fmp" id="fmR" data-s="R"></div></div>
+    <div class="fmbar" id="fmbar"></div></section>
 </main>
 <footer>
-  <div class="np"><div class="disc" id="disc" role="button" tabindex="0" aria-label="打开播放页" onclick="npOpen()"><img id="art" alt="" onerror="this.style.visibility='hidden'" onload="this.style.visibility='visible'"></div><div class="t"><b id="tt">—</b><span id="ta"></span></div></div>
+  <div class="np"><div class="disc" id="disc" role="button" tabindex="0" aria-label="打开播放页" onclick="npOpen()"><img id="art" alt="" onerror="this.style.visibility='hidden'" onload="this.style.visibility='visible'"></div><div class="t" id="npt" role="button" tabindex="0" aria-label="打开播放队列" title="点一下看播放队列"><b id="tt">—</b><span id="ta"></span></div><button class="qbtn fav" id="favbtn" aria-label="收藏" title="收藏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg></button><button class="qbtn" id="qbtn" aria-label="播放队列" title="播放队列"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h11M4 11h11M4 16h7"/><path d="M17 13v7l4-3.5z" fill="currentColor"/></svg></button></div>
   <div class="pbar"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="100" value="0" step="1"><span id="dur">0:00</span></div>
   <div class="ctl"><button id="mode" class="side" aria-label="播放顺序"></button><button id="prev" aria-label="上一首"></button><button id="pp" class="big" aria-label="播放/暂停"></button><button id="next" aria-label="下一首"></button><button id="sleep" class="side" aria-label="睡眠定时"></button><button id="vtog" aria-label="音量"></button></div>
   <div class="sub" id="subline"></div>
@@ -385,13 +637,14 @@ html[data-theme=dark] #side button.on{background:#2d2840;box-shadow:none}
 </footer>
 <nav id="bnav" aria-label="导航"><button data-p="lyrics"></button><button data-p="lib"></button><button data-p="pl"></button><button data-p="inbox"></button><button data-p="more"></button></nav>
 <div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()"><div class="box" id="sheetbox"></div></div>
+<div class="qp" id="qp" onclick="if(event.target===this)qpClose()"><div class="qpb" id="qpb"></div></div>
 <div class="toast" id="toast"></div>
 <button class="lyrbtn hide" id="lyrbtn">换歌词</button><button class="lyrbtn aibtn hide" id="aibtn">✦ 解读</button>
 <div class="aip" id="aip" aria-label="歌词解读"><div class="aih"><b>歌词解读</b><label class="aimc"><input type="checkbox" id="aimirror"> 联系我的近况</label><button class="x" id="aix" aria-label="关闭">✕</button></div><div class="seg" id="aiseg"><button class="btn sm on" data-a="song">整首意境</button><button class="btn sm" data-a="line">这一句</button><button class="btn sm" data-a="me">照进自己</button></div><div class="aib" id="aibody"></div></div>
 <div class="wcard" id="wcard"></div>
 <div class="npo sA" id="npo" aria-label="播放页">
   <div class="bgb" id="npbg" aria-hidden="true"></div><div class="dim" aria-hidden="true"></div>
-  <div class="top"><button class="x" id="npx" aria-label="收起播放页"></button><div class="sty" id="npsty"><button data-s="A">黑胶</button><button data-s="B">歌词视频</button><button data-s="C">CD</button><button data-s="D">星空</button></div><button class="npai" id="npai" aria-label="解读歌词">✦ 解读</button></div>
+  <div class="top"><button class="x" id="npx" aria-label="收起播放页"></button><div class="sty" id="npsty"><button data-s="A">黑胶</button><button data-s="B">歌词视频</button><button data-s="C">CD</button><button data-s="D">星空</button></div><button class="npfav" id="npfav" aria-label="收藏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg></button><button class="npai" id="npai" aria-label="解读歌词">✦<span> 解读</span></button></div>
   <div class="stage" id="npst"></div>
   <button class="back" id="npback">回到当前这句</button>
   <div class="bar"><div class="pg" id="nppg"><i id="nppgi"></i></div><div class="tm"><span id="npt1">0:00</span><span id="npt2">0:00</span></div>
@@ -439,9 +692,17 @@ const IC = {
   n_lib: SV('<path d="M5 4.5v15M9 4.5v15"/><path d="M13 5.2l3.2-.9 3.6 14.6-3.2.9z"/>'),
   n_pl: SV('<path d="M4 6h10M4 10.5h10M4 15h6"/><circle cx="16.5" cy="16.5" r="2.5"/><path d="M19 16.5V6.5l2-.8"/>'),
   n_in: SV('<path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M4.5 14.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/>'),
+  n_fm: SV('<rect x="3.5" y="4.5" width="7.5" height="15" rx="1.5"/><rect x="13" y="4.5" width="7.5" height="15" rx="1.5"/><path d="M6 9h2.5M15.5 9H18"/>'),
   n_xfer: SV('<path d="M7.5 19.5v-14M4.5 8.5l3-3 3 3"/><path d="M16.5 4.5v14M13.5 15.5l3 3 3-3"/>'),
   n_meta: SV('<path d="M4.5 19.5L15 9"/><path d="M14 4.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/><path d="M19 11.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z"/>'),
   n_album: SV('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 9v-.01"/>'),
+  n_org: SV('<path d="M3.5 7.5h6l1.5 2h9.5v9a1.5 1.5 0 0 1-1.5 1.5h-14a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M8 14h8M8 17h5"/>'),
+  n_up: SV('<path d="M12 19V6M7 11l5-5 5 5"/><path d="M5 20h14"/>'),
+  n_fav: SV('<path d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>'),
+  n_rec: SV('<path d="M12 3.5l2.3 5 5.4.6-4 3.7 1.1 5.4L12 15.5l-4.8 2.7 1.1-5.4-4-3.7 5.4-.6z"/>'),
+  n_stats: SV('<rect x="3.5" y="4" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="4" width="4.5" height="4.5" rx="1"/><rect x="16" y="4" width="4.5" height="4.5" rx="1"/><rect x="3.5" y="10" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="10" width="4.5" height="4.5" rx="1"/><rect x="3.5" y="16" width="4.5" height="4.5" rx="1"/>'),
+  n_space: SV('<ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>'),
+  n_dup: SV('<rect x="4" y="7" width="11" height="13" rx="1.5"/><path d="M9 4h9.5A1.5 1.5 0 0 1 20 5.5V16"/>'),
   n_flac: SV('<path d="M3.5 12h2l2-5 3 10 3-12 3 9 2-2h2"/>'),
   n_more: SV('<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>'),
   minus: SV('<path d="M7 12h10"/>'), plus: SV('<path d="M7 12h10M12 7v10"/>'),
@@ -456,20 +717,52 @@ $('#gear').innerHTML = IC.gear; $('#vdn').innerHTML = IC.minus; $('#vup').innerH
 /* ---------- 导航：平板 / 电脑是左边的侧边栏，手机是底部的标签栏（像 Apple Music、Spotify 那样） ---------- */
 // 每一页：[对应的内容区, 标题, 图标, （整理类页面的子视图）]
 const PAGES = {
-  lyrics: ['lyrics', '正在播放', 'n_play'], queue: ['queue', '队列', 'n_queue'],
+  lyrics: ['lyrics', '正在播放', 'n_play'], queue: ['queue', '队列', 'n_queue'], stats: ['stats', '听歌统计', 'n_stats'], rec: ['rec', '为你推荐', 'n_rec'], fav: ['fav', '我的收藏', 'n_fav'],
   lib: ['lib', '曲库', 'n_lib'], pl: ['pl', '歌单', 'n_pl'],
-  inbox: ['meta', '导入新歌', 'n_in', 'inbox'], xfer: ['xfer', '文件传输', 'n_xfer'],
-  meta: ['meta', '补全信息', 'n_meta'], albums: ['meta', '专辑缺歌', 'n_album', 'albums'], flac: ['meta', '转成 flac', 'n_flac', 'flac'],
+  inbox: ['meta', '导入新歌', 'n_in', 'inbox'], xfer: ['xfer', '文件传输', 'n_xfer'], fm: ['fm', '文件管理', 'n_fm'],
+  meta: ['meta', '补全信息', 'n_meta'], albums: ['meta', '专辑缺歌', 'n_album', 'albums'], flac: ['meta', '转成 flac', 'n_flac', 'flac'], org: ['meta', '自动整理', 'n_org', 'org'], up: ['meta', '音质升级', 'n_up', 'up'], dup: ['meta', '重复歌曲', 'n_dup', 'dup'], space: ['meta', '播放器存储', 'n_space', 'space'],
   set: [null, '设置', 'gear'], more: [null, '更多', 'n_more'] };
 const SHORT = { lyrics: '播放', inbox: '导入' };
-document.querySelectorAll('[data-p]').forEach(b => { const d = PAGES[b.dataset.p]; const inBnav = b.closest('#bnav'); b.innerHTML = IC[d[2]] + '<span>' + (inBnav && SHORT[b.dataset.p] || d[1]) + '</span>' + (b.dataset.p === 'inbox' ? '<i class="inbadge"></i>' : ''); b.onclick = () => nav(b.dataset.p); });
+document.querySelectorAll('[data-p]').forEach(b => { const d = PAGES[b.dataset.p]; const inBnav = b.closest('#bnav'); b.innerHTML = IC[d[2]] + '<span>' + (inBnav && SHORT[b.dataset.p] || d[1]) + '</span>' + (b.dataset.p === 'inbox' ? '<i class="inq" title="正在导入"></i><i class="inbadge"></i>' : ''); b.onclick = () => nav(b.dataset.p); });
 let curTab = 'lyrics', curPage = 'lyrics';
+const SB = document.body.classList, wide = () => innerWidth >= 820;
+try { if (localStorage.getItem('sm_pin') === '1') SB.add('pin'); } catch (e) {}
+function sidePin(on) { SB.toggle('pin', on); SB.remove('sideon'); try { localStorage.setItem('sm_pin', on ? '1' : '0'); } catch (e) {} }
+/* 侧边栏底部：播放器存储。容量手动填（默认 播放器 226.17 GB、存储卡 238.23 GB，可在详细页改）；已用 = 曲库里音乐的大小 */
+let sspT = 0, SPJ = null;
+function caps() { let c = {}; try { c = JSON.parse(localStorage.getItem('sm_cap') || '{}'); } catch (e) {} return { in: +c.in > 0 ? +c.in : 226.17, sd: +c.sd > 0 ? +c.sd : 238.23 }; }
+function spVols(j) {   // [{name, total, used, music}]
+  const M = j.music || { internal: {}, sd: {} }, C = caps();
+  if (j.helper && j.volumes && j.volumes.length) return j.volumes.map(v => ({ name: v.removable ? '存储卡' : '播放器', total: v.total, used: v.total - v.free, music: ((v.removable ? M.sd : M.internal).bytes) || 0, n: (v.removable ? M.sd : M.internal).n || 0, exact: true }));
+  const L = [{ name: '播放器', total: C.in * 1e9, used: M.internal.bytes || 0, music: M.internal.bytes || 0, n: M.internal.n || 0 }];
+  if (M.sd.n || C.sd) L.push({ name: '存储卡', total: C.sd * 1e9, used: M.sd.bytes || 0, music: M.sd.bytes || 0, n: M.sd.n || 0 });
+  return L;
+}
+const stBar = v => { const u = Math.max(1.5, Math.min(100, 100 * v.used / v.total)); return `<div class="stbar${v.total - v.used < v.total * 0.05 ? ' low' : ''}"><i style="width:${u}%"></i></div>`; };
+function sideSpaceDraw() { if (!SPJ) return; $('#sspace').innerHTML = spVols(SPJ).map(v => { const free = Math.max(0, v.total - v.used);
+  return `<div class="sl"><span>${v.name}</span><span>${free < v.total * 0.05 ? '<b style="color:var(--bad)">快满了</b> ' : ''}剩 <b>${fsz(free)}</b></span></div>${stBar(v)}`; }).join(''); }
+async function sideSpace(force) {
+  if (!force && Date.now() - sspT < 60e3) return; sspT = Date.now();
+  try { SPJ = await api('space'); } catch (e) { return; } sideSpaceDraw();
+}
+$('#sspace').onclick = () => { nav('space'); };
+$('#menu').addEventListener('click', () => sideSpace());
+addEventListener('touchend', () => { if (SB.contains('sideon')) sideSpace(); }, { passive: true });
+setTimeout(() => sideSpace(true), 4000); setInterval(() => { if (SB.contains('pin') || SB.contains('sideon')) sideSpace(); }, 5 * 60e3);
+$('#menu').onclick = () => { if (SB.contains('pin') && wide()) sidePin(false); else SB.toggle('sideon'); };
+$('#scrim').onclick = () => SB.remove('sideon');
+$('#pinb').onclick = () => sidePin(true);
+addEventListener('keydown', e => { if (e.key === 'Escape') SB.remove('sideon'); });
+/* 从屏幕左边缘往右划也能拉出来 */
+let sx = -1; addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX < 24 ? t.clientX : -1; }, { passive: true });
+addEventListener('touchmove', e => { if (sx >= 0 && e.touches[0].clientX - sx > 50) { SB.add('sideon'); sx = -1; } }, { passive: true });
 function nav(p) {
+  if (p !== 'more') SB.remove('sideon');
   if (p === 'set') return $('#gear').click();
-  if (p === 'more') return sheet('更多', [['队列', () => nav('queue'), '接下来要放的歌'], ['文件传输', () => nav('xfer'), '手动在这台设备和播放器之间传文件'], ['补全信息', () => nav('meta'), '缺歌名、歌手、专辑、封面的歌'], ['专辑缺歌', () => nav('albums'), '对照专辑曲目表看缺哪几首'], ['转成 flac', () => nav('flac'), '播放器放不了 m4a'], ['设置', () => $('#gear').click()]]);
+  if (p === 'more') return SB.add('sideon');
   const d = PAGES[p]; if (!d) return;
   curPage = p; curTab = d[0];
-  const MORE = ['queue', 'xfer', 'meta', 'albums', 'flac'];
+  const MORE = ['queue', 'fav', 'rec', 'stats', 'xfer', 'fm', 'meta', 'org', 'dup', 'up', 'albums', 'flac', 'space'];
   document.querySelectorAll('#side [data-p]').forEach(x => x.classList.toggle('on', x.dataset.p === p));
   document.querySelectorAll('#bnav [data-p]').forEach(x => x.classList.toggle('on', x.dataset.p === p || (x.dataset.p === 'more' && MORE.includes(p))));
   $('#ptitle').textContent = d[1];
@@ -479,7 +772,11 @@ function nav(p) {
   if (curTab === 'lyrics') scrollLyr(true);
   lyrBtn();
   if (curTab === 'pl' && !plLoaded) plHome();
+  if (curTab === 'stats') statsHome();
+  if (curTab === 'rec') recHome();
+  if (curTab === 'fav') favHome();
   if (curTab === 'xfer' && !fLoaded) fls();
+  if (curTab === 'fm') fmHome();
   if (curTab === 'meta') {
     if (d[3]) mKind = d[3]; else if (!['missing', 'imports', 'dir'].includes(mKind)) mKind = 'missing';
     $('#mseg').style.display = d[3] ? 'none' : '';   // 导入、专辑缺歌、转 flac 是单独的页面，不再挤在「整理」的小按钮里
@@ -495,14 +792,41 @@ function sheet(title, opts) {
   $('#sheetbox').querySelectorAll('button.it').forEach(b => b.onclick = () => { closeSheet(); if (!b.dataset.x) opts[+b.dataset.i][1](); });
   $('#sheet').classList.add('on');
 }
+/* 应用内的输入框（系统的 prompt 在 App 里很丑，还会被键盘挤掉） */
+function askText(title, val) { return new Promise(ok => {
+  $('#sheetbox').innerHTML = `<h3>${esc(title)}</h3><input id="askin" style="width:100%;box-sizing:border-box;margin:6px 0 10px" value="${esc(val || '')}"><div style="display:flex;gap:8px"><button class="btn" id="askno" style="flex:1">取消</button><button class="btn pri" id="askok" style="flex:1">确定</button></div>`;
+  const done = v => { closeSheet(); ok(v); }, inp = $('#askin');
+  $('#askok').onclick = () => done(inp.value.trim() || null); $('#askno').onclick = () => done(null);
+  inp.onkeydown = e => { if (e.key === 'Enter') done(inp.value.trim() || null); };
+  $('#sheet').classList.add('on'); setTimeout(() => { inp.focus(); const d = (val || '').lastIndexOf('.'); inp.setSelectionRange(0, d > 0 ? d : (val || '').length); }, 80);
+}); }
 function closeSheet() { $('#sheet').classList.remove('on'); }
 function songMenu(x, list) {
   sheet(T(x), [
     ['▶ 播放', () => playList(list, list.indexOf(x))],
     ['⤵ 下一首播放', () => api('qadd', { items: [x], mode: 'next' }).then(() => toast('已排到下一首')).catch(e => toast(e.message))],
     ['＋ 加到队列末尾', () => api('qadd', { items: [x], mode: 'end' }).then(() => toast('已加到队列')).catch(e => toast(e.message))],
+    [FAVU.has(x.url) ? '♥ 取消收藏' : '♡ 收藏', () => favToggle(x)],
     ['♫ 加到歌单…', () => pickPlaylist([x])],
+    ['🗑 从播放器上删除', () => songDel([x], list)],
   ]);
+}
+/* 删歌：真的从播放器上删文件（歌单里也会去掉），删前再确认一次 */
+function songDel(L, list) {
+  const one = L.length === 1, x = L[0], where = one && x.path ? String(x.path).replace(/^\/storage\/(emulated\/\d+|[^/]+)\/(ACRO_CA1000T_Contents\/)?/, '') : '';
+  sheet(one ? `删除「${T(x)}」？` : `删除这 ${L.length} 首歌？`, [[one ? '确定删除' : `确定删除 ${L.length} 首`, () => {
+    toast('正在删…');
+    api('lib/del', { items: L.map(y => ({ url: y.url, title: T(y) })) }).then(r => {
+      const bad = (r.items || []).filter(y => !y.ok);
+      toast(r.deleted ? `删了 ${r.deleted} 首` + (r.playlists ? `，${r.playlists} 个歌单里也去掉了` : '') + (bad.length ? `；${bad.length} 首没删掉：` + bad[0].err : '') : '没删掉：' + (bad[0] ? bad[0].err : '未知原因'));
+      if (!r.deleted) return; rsWatch();
+      const U = new Set(L.map(y => y.url));
+      if (libHits) { libHits.items = libHits.items.filter(y => !U.has(y.url)); libHits.total = Math.max(0, libHits.total - L.filter(y => U.has(y.url)).length); }
+      if (libLyr && libLyr.items) libLyr.items = libLyr.items.filter(y => !U.has(y.url));
+      if (list) for (let i = list.length - 1; i >= 0; i--) if (U.has(list[i].url)) list.splice(i, 1);
+      if (libQ && libHits) renderHits(); else { items = items.filter(y => !U.has(y.url)); render(); }
+    }).catch(e => toast(e.message));
+  }, (where ? where + ' · ' : '') + '文件会从播放器上删掉，找不回来；歌单里的这首也会去掉']]);
 }
 async function pickPlaylist(list) {
   let pls = [];
@@ -526,7 +850,60 @@ function playList(list, i) {
 /* ---------- 曲库 ---------- */
 let path = [{ id: '0', title: 'CA1000T' }], items = [], total = 0;
 const NAMES = { SONGS: '全部歌曲', ALBUMS: '专辑', ARTISTS: '歌手', GENRES: '流派', PLAYLISTS: '机器上的歌单', FOLDER: '文件夹' };
+/* 搜索：整个曲库里找（歌名 / 歌手 / 专辑 / 文件夹·文件名 / 歌词），不用一层层点进去 */
+let libQ = '', libQT = 0, libHits = null, libF = 'all', libLyr = null, libSeq = 0;
+function libSearchInit() {
+  const q = $('#lq'), x = $('#lqx'), F = $('#lqf');
+  q.oninput = () => { x.style.display = q.value ? '' : 'none'; F.classList.toggle('show', !!q.value); clearTimeout(libQT); libQT = setTimeout(libSearch, 280); };
+  q.onkeydown = e => { if (e.key === 'Enter') { clearTimeout(libQT); libSearch(); q.blur(); } if (e.key === 'Escape') x.onclick(); };
+  x.onclick = () => { q.value = ''; x.style.display = 'none'; F.classList.remove('show'); libQ = ''; libHits = null; libLyr = null; render(); };
+  F.querySelectorAll('button').forEach(b => b.onclick = () => { libF = b.dataset.f; F.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); libQ = ''; libSearch(); });
+}
+async function libSearch() {
+  const q = $('#lq').value.trim(), seq = ++libSeq; if (q === libQ && libHits) return; libQ = q; libLyr = null; if (!q) { libHits = null; return render(); }
+  $('#libbar').innerHTML = ''; $('#crumb').innerHTML = `<span>搜索「${esc(q)}」</span>`;
+  $('#list').innerHTML = '<p class="hint">' + (libF === 'lyrics' ? '在歌词里找…（联网查网易云，再对回你的曲库）' : '搜索中…（第一次要把整个曲库读一遍，稍等）') + '</p>';
+  const wantLyr = (libF === 'all' || libF === 'lyrics') && q.replace(/\s/g, '').length >= 2;
+  try {
+    if (libF === 'lyrics') { libHits = { items: [], total: 0 }; }
+    else { const j = await api('search?f=' + libF + '&q=' + encodeURIComponent(q)); if (seq !== libSeq) return; libHits = j; }
+    renderHits();
+  } catch (e) { if (seq === libSeq) $('#list').innerHTML = '<p style="color:var(--bad)">' + esc(e.message) + '</p>'; return; }
+  if (!wantLyr) return;
+  libLyr = { loading: true, items: [] }; renderHits();
+  try { const j = await api('search/lyrics?q=' + encodeURIComponent(q)); if (seq !== libSeq) return; libLyr = j; }
+  catch (e) { if (seq !== libSeq) return; libLyr = { items: [], err: e.message }; }
+  renderHits();
+}
+function renderHits() {
+  const L0 = libHits.items, urls = new Set(L0.map(x => x.url));
+  const LY = libLyr && libLyr.items ? libLyr.items.filter(x => libF === 'lyrics' || !urls.has(x.url)) : [];
+  const L = L0.concat(LY), FN = { all: '', title: '歌名', artist: '歌手', album: '专辑', path: '文件夹', lyrics: '歌词' }[libF];
+  const cnt = libF === 'lyrics' ? (libLyr && !libLyr.loading ? LY.length + ' 首' : '') : libHits.total + ' 首' + (LY.length ? ' + 歌词里 ' + LY.length + ' 首' : '') + (libHits.total > L0.length ? '（显示前 ' + L0.length + ' 首）' : '');
+  $('#crumb').innerHTML = `<a href="#" id="lqback">${esc(NAMES[path[path.length - 1].title] || path[path.length - 1].title)}</a> › <span>${FN ? '按' + FN + '搜' : '搜索'}「${esc(libQ)}」${cnt ? '：' + cnt : ''}</span>`;
+  $('#lqback').onclick = e => { e.preventDefault(); $('#lqx').onclick(); };
+  $('#libbar').innerHTML = L.length ? `<button class="btn sm" id="lb1">▶ 全部播放（${L.length}）</button><button class="btn sm" id="lb2">＋ 全部加到队列</button><button class="btn sm" id="lb3">♫ 全部加到歌单</button>` : '';
+  if (L.length) { $('#lb1').onclick = () => playList(L, 0); $('#lb2').onclick = () => api('qadd', { items: L }).then(r => toast('加了 ' + r.added + ' 首')).catch(e => toast(e.message)); $('#lb3').onclick = () => pickPlaylist(L); }
+  const hl = t => { let h = esc(t); libQ.split(/\s+/).filter(Boolean).forEach(k => { const i = h.toLowerCase().indexOf(esc(k).toLowerCase()); if (i >= 0) h = h.slice(0, i) + '<mark>' + h.slice(i, i + esc(k).length) + '</mark>' + h.slice(i + esc(k).length); }); return h; };
+  const folder = p => { const a = String(p || '').replace(/^\/storage\/(emulated\/\d+|[^/]+)\/(ACRO_CA1000T_Contents\/)?/, '').split('/'); a.pop(); return a.join(' / '); };
+  const row = (x, i) => { const sub = [artistOf(x), x.albumS || x.album].filter(Boolean).join(' · ');
+    const ex = x.lyr != null ? `<span class="ly">♪ ${hl(x.lyr || '（歌词里有这句）')}</span>` : (libF === 'path' || libF === 'all') && x.path && !norm0(T(x) + sub).includes(norm0(libQ.split(/\s+/)[0])) ? `<span class="ly">📁 ${hl(folder(x.path))}</span>` : '';
+    return `<div class="row ${nowUrl === x.url ? 'playing' : ''}" data-i="${i}"><span class="i">${/dsf|dff/i.test(x.url) ? 'DSD' : '♪'}</span><div class="t"><b>${hl(T(x))}</b><span>${hl(sub)}</span>${ex}</div><span class="r">${fmt(x.dur)}</span><button class="m" data-m="1" aria-label="更多">⋯</button></div>`; };
+  let h = L0.map(row).join('');
+  if (libHits.pathPending && (libF === 'path' || libF === 'all')) h = '<p class="hint" style="padding:8px 14px">文件夹索引还在后台建（第一次要把播放器的文件夹走一遍），这次先没按文件夹搜，过一两分钟再搜一次就有了</p>' + h;
+  if (libF !== 'lyrics' && LY.length) h += `<div class="lsec">歌词里有「${esc(libQ)}」的</div>`;
+  h += LY.map((x, k) => row(x, L0.length + k)).join('');
+  if (libLyr && libLyr.loading) h += `<p class="hint" style="padding:10px 14px">${libF === 'lyrics' ? '在歌词里找…（联网查网易云，再对回你的曲库）' : '再到歌词里找找…'}</p>`;
+  else if (libLyr && libLyr.err && (libF === 'lyrics' || !L.length)) h += `<p class="hint" style="padding:10px 14px;color:var(--bad)">${esc(libLyr.err)}</p>`;
+  if (!L.length && !(libLyr && libLyr.loading)) h += libF === 'lyrics'
+    ? `<p class="hint" style="padding:12px">曲库里没找到歌词有「${esc(libQ)}」的歌。${libLyr && libLyr.online ? '网易云上有 ' + libLyr.online + ' 首含这句，但你的曲库里没有对应的歌。' : ''}试试换一句更有特点的、或者少输几个字。</p>`
+    : `<p class="hint" style="padding:12px">没找到「${esc(libQ)}」。试试只输歌名的一部分，或者换成歌手名；繁体简体都能搜。刚传上去的歌要等播放器更新曲库（大约 10 分钟内）。</p>`;
+  $('#list').innerHTML = h;
+  $('#list').querySelectorAll('.row').forEach(r => r.onclick = e => { const x = L[+r.dataset.i]; if (e.target.dataset.m) { e.stopPropagation(); return songMenu(x, L); } playList(L, +r.dataset.i); });
+}
+const norm0 = t => String(t || '').toLowerCase().replace(/[\s'’"“”·・.,，。!！?？()（）\[\]【】\-_~&/:：]+/g, '');
 async function open(id, title, push = true) {
+  if (libQ) { libQ = ''; libHits = null; libLyr = null; libSeq++; $('#lq').value = ''; $('#lqx').style.display = 'none'; $('#lqf').classList.remove('show'); }
   if (push) path.push({ id, title });
   items = []; $('#list').innerHTML = '<p class="hint">加载中…</p>';
   try { const j = await api('browse?id=' + encodeURIComponent(id) + '&start=0&count=100'); items = j.items; total = j.total; render(); }
@@ -534,6 +911,7 @@ async function open(id, title, push = true) {
 }
 async function more() { const id = path[path.length - 1].id; const j = await api('browse?id=' + encodeURIComponent(id) + '&start=' + items.length + '&count=100'); items = items.concat(j.items); render(); }
 function render() {
+  if (libQ && libHits) return renderHits();
   $('#crumb').innerHTML = path.map((p, i) => i < path.length - 1 ? `<a href="#" data-i="${i}">${esc(NAMES[p.title] || p.title)}</a> ›` : `<span>${esc(NAMES[p.title] || p.title)}</span>`).join(' ');
   $('#crumb').querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefault(); path = path.slice(0, +a.dataset.i + 1); const p = path[path.length - 1]; open(p.id, p.title, false); });
   const songs = items.filter(x => x.kind === 'song');
@@ -609,6 +987,55 @@ function plRename(n) { const t = prompt('新名字', n); if (!t || t === n) retu
 function plDel(n) { if (!confirm('删除歌单「' + n + '」？（只删歌单，不删歌；群星里会留一份备份）')) return; api('pl/delete', { name: n }).then(r => { toast(r.err ? '群星里已删，CA1000T 上没删掉：' + r.err : '已删除'); plHome(); }).catch(e => toast(e.message)); }
 
 /* ---------- 队列 ---------- */
+/* ---------- 播放队列面板：点底部正在播放的歌名（或右边的队列按钮）弹出来 ---------- */
+let QP = null, qpSel = null, qpT = 0;
+function qpOpen() { $('#qp').classList.add('on'); qpSel = null; qpLoad(true); clearInterval(qpT); qpT = setInterval(() => { if ($('#qp').classList.contains('on') && !qpSel) qpLoad(); }, 4000); }
+function qpClose() { $('#qp').classList.remove('on'); clearInterval(qpT); }
+async function qpLoad(scroll) {
+  try { QP = await api('queue'); } catch (e) { $('#qpb').innerHTML = `<div class="grab"></div><p class="hint" style="color:var(--bad)">${esc(e.message)}</p>`; return; }
+  qpDraw(scroll);
+}
+function qpDraw(scroll) {
+  const j = QP, L = j.items || [], left = L.slice(Math.max(0, j.pos)).reduce((t, x) => t + (+x.dur || 0), 0), m = $('#mode').dataset.m || 'order';
+  const sel = qpSel, old = $('#qpl'), keep = old ? old.scrollTop : 0;   // 重画前记住滑到哪了，删歌、切模式、自动刷新后都留在原地
+  $('#qpb').innerHTML = `<div class="grab"></div>
+    <div class="hd"><b>播放队列</b><small>${L.length} 首${L.length ? ' · 还剩约 ' + Math.round(left / 60) + ' 分钟' : ''}</small><button class="x" onclick="qpClose()" aria-label="关闭">✕</button></div>
+    <div class="seg" id="qpm">${MODES.map(([k, t]) => `<button class="btn sm ${k === m ? 'on' : ''}" data-m="${k}">${{ order: '→ ', loop: '⟳ ', one: '① ', shuffle: '⤨ ' }[k]}${t}</button>`).join('')}</div>
+    ${sel ? '' : `<div class="bar2"><button class="btn sm" id="qploc">◎ 正在放的</button><button class="btn sm" id="qpsel">☑ 多选</button><button class="btn sm" id="qppl">♫ 存成歌单</button><button class="btn sm" id="qpdone" ${j.pos > 0 ? '' : 'disabled'}>✓ 清掉已放过的</button><button class="btn sm" id="qpclr" style="color:var(--bad)">清空</button></div>`}
+    <div class="qpl" id="qpl">${L.length ? L.map((x, i) => `<div class="row ${i === j.pos ? 'playing' : ''} ${i < j.pos ? 'played' : ''}" data-i="${i}">${sel ? `<input type="checkbox" class="ck" ${sel.has(i) ? 'checked' : ''} ${i === j.pos ? 'disabled' : ''}>` : `<span class="i">${i === j.pos ? '▶' : i + 1}</span>`}<div class="t"><b>${esc(x.title)}</b><span>${esc(artistOf(x))}</span></div><span class="r">${fmt(x.dur)}</span>${sel ? '' : (i === j.pos ? '' : '<button class="del" data-d="1" aria-label="移除">✕</button>') + '<button class="m" data-m="1" aria-label="更多">⋯</button>'}</div>`).join('') : '<p class="hint" style="padding:14px">队列是空的。去曲库、歌单或「为你推荐」里点歌就会加进来。</p>'}</div>
+    ${sel ? `<div class="qpf"><span>选了 ${sel.size} 首</span><button class="btn sm" id="qpall">全选</button><button class="btn sm" id="qpsp">♫ 存成歌单</button><button class="btn sm" id="qpsd" style="color:var(--bad)" ${sel.size ? '' : 'disabled'}>删除</button><button class="btn sm" id="qpsx">完成</button></div>` : ''}`;
+  $('#qpb').querySelectorAll('#qpm button').forEach(b => b.onclick = () => api('mode', { mode: b.dataset.m }).then(s => { show(s); toast(MODES.find(x => x[0] === b.dataset.m)[1]); qpDraw(); }).catch(e => toast(e.message)));
+  const R = $('#qpl');
+  R.querySelectorAll('.row').forEach(r => r.onclick = e => { const i = +r.dataset.i, x = L[i];
+    if (sel) { if (i === j.pos) return; sel.has(i) ? sel.delete(i) : sel.add(i); return qpDraw(); }
+    if (e.target.dataset.d) { e.stopPropagation(); r.style.transition = 'opacity .15s'; r.style.opacity = '.25'; return api('qremove', { i }).then(() => qpLoad()).catch(er => { r.style.opacity = ''; toast(er.message); }); }
+    if (e.target.dataset.m) { e.stopPropagation(); return sheet(x.title, [
+      ['▶ 现在放这首', () => qJump(i)], ['⤵ 下一首放', () => qMove(i, i > j.pos ? j.pos + 1 : j.pos)],
+      ['↑ 上移', () => qMove(i, Math.max(0, i - 1))], ['↓ 下移', () => qMove(i, Math.min(L.length - 1, i + 1))],
+      ['⇈ 移到最前', () => qMove(i, 0)], ['⇊ 移到最后', () => qMove(i, L.length - 1)],
+      ['♫ 加到歌单…', () => pickPlaylist([x])], ...(i === j.pos ? [] : [['✕ 从队列移除', () => api('qremove', { i }).then(() => qpLoad()).catch(er => toast(er.message))]])]); }
+    qJump(i); });
+  const on = (id, f) => { const b = $('#' + id); if (b) b.onclick = f; };
+  on('qploc', () => { const r = R.querySelector('.row.playing'); if (r) r.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+  on('qpsel', () => { qpSel = new Set(); qpDraw(); });
+  on('qppl', () => L.length ? pickPlaylist(L) : toast('队列是空的'));
+  on('qpdone', () => sheet(`清掉已经放过的 ${j.pos} 首？`, [['清掉', () => qpRemove([...Array(j.pos).keys()])]]));
+  on('qpclr', () => sheet('清空队列？', [['清空（保留正在放的）', () => api('qclear', {}).then(() => qpLoad()).catch(e => toast(e.message))]]));
+  on('qpall', () => { qpSel = new Set(L.map((_, i) => i).filter(i => i !== j.pos)); qpDraw(); });
+  on('qpsp', () => { const P = [...sel].sort((a, b) => a - b).map(i => L[i]); if (P.length) pickPlaylist(P); else toast('先勾几首'); });
+  on('qpsd', () => qpRemove([...sel]));
+  on('qpsx', () => { qpSel = null; qpDraw(); });
+  if (scroll) { const r = R.querySelector('.row.playing'); if (r) r.scrollIntoView({ block: 'center' }); } else R.scrollTop = keep;
+}
+async function qpRemove(idx) {   // 从后往前删，前面的序号就不会变
+  idx = idx.filter(i => i !== QP.pos).sort((a, b) => b - a); let n = 0;
+  for (const i of idx) { try { await api('qremove', { i }); n++; } catch (e) {} }
+  toast('移除了 ' + n + ' 首'); qpSel = null; qpLoad(); if (curTab === 'queue') loadQueue();
+}
+$('#npt').onclick = qpOpen; $('#qbtn').onclick = qpOpen;
+addEventListener('keydown', e => { if (e.key === 'Escape') qpClose(); });
+addEventListener('resize', () => { if (NP.on) { npPad(); npScroll('jump'); } });
+
 async function loadQueue() {
   try {
     const j = await api('queue');
@@ -624,9 +1051,169 @@ async function loadQueue() {
     });
   } catch (e) { toast(e.message); }
 }
-function qJump(i) { api('jump', { i }).then(s => { show(s); loadLyrics(true); loadQueue(); }).catch(e => toast(e.message)); }
-function qMove(i, j) { api('qmove', { i, j }).then(loadQueue).catch(e => toast(e.message)); }
+function qJump(i) { api('jump', { i }).then(s => { show(s); loadLyrics(true); loadQueue(); if ($('#qp').classList.contains('on')) qpLoad(); }).catch(e => toast(e.message)); }
+function qMove(i, j) { api('qmove', { i, j }).then(() => { loadQueue(); if ($('#qp').classList.contains('on')) qpLoad(); }).catch(e => toast(e.message)); }
 function qClear() { api('qclear', {}).then(loadQueue).catch(e => toast(e.message)); }
+
+/* ---------- 文件管理：两栏，像 MT 管理器。每栏可以是播放器或这台设备；选中后对着「对面那栏」复制 / 移动 ---------- */
+const FM = { L: { p: 'ca:/Music', items: [], sel: new Set() }, R: { p: 'ca:/Music/待分类', items: [], sel: new Set() }, act: 'L', info: null, poll: 0 };
+try { const o = JSON.parse(localStorage.getItem('sm_fm') || '{}'); if (o.L) FM.L.p = o.L; if (o.R) FM.R.p = o.R; } catch (e) {}
+const fmSave = () => { try { localStorage.setItem('sm_fm', JSON.stringify({ L: FM.L.p, R: FM.R.p })); } catch (e) {} };
+const fmOther = k => k === 'L' ? 'R' : 'L';
+const fmRaw = p => p.slice(p.indexOf(':') + 1) || '/';
+const fmJoin = (d, n) => (d.endsWith('/') ? d : d + '/') + n;
+const fmShow = p => (p.startsWith('ca:') ? '播放器' : '设备') + ' ' + (p.startsWith('dev:') && FM.info ? fmRaw(p).replace(FM.info.devRoot, '') || '/' : fmRaw(p));
+async function fmHome() {
+  if (!APP) { $('#fmtop').innerHTML = '<p class="hint">文件管理目前只在安卓 App 里有（手机、平板直接连播放器）。电脑上用「文件传输」。</p>'; $('.fmwrap').style.display = 'none'; $('#fmbar').style.display = 'none'; $('.fmtabs').style.display = 'none'; return; }
+  try { FM.info = await api('fm/info', {}); } catch (e) { FM.info = { devOk: false, devRoot: '/storage/emulated/0' }; }
+  $('#fmtop').innerHTML = FM.info.devOk ? '' : `<div class="act" style="margin-bottom:10px"><div><b>还不能管这台设备上的文件</b><small>播放器那边能用。要在设备这边复制、移动，得在系统里给「群星音乐」打开「所有文件访问」</small></div><button class="btn pri" id="fmperm">去授权</button></div>`;
+  if ($('#fmperm')) $('#fmperm').onclick = () => { try { StarryApp.allFiles(); } catch (e) { toast('这个版本的 App 不支持'); } };
+  document.querySelectorAll('.fmtabs button').forEach(b => b.onclick = () => fmAct(b.dataset.s));
+  ['L', 'R'].forEach(k => { $('#fm' + k).onclick = () => { if (FM.act !== k) fmAct(k); }; fmLs(k); });
+  fmAct(FM.act); if (FM.info.job && FM.info.job.state === 'run') fmPollJob(); else if (FM.info.job) fmDrawJob(FM.info.job);
+}
+function fmAct(k) { FM.act = k; ['L', 'R'].forEach(x => $('#fm' + x).classList.toggle('act', x === k)); document.querySelectorAll('.fmtabs button').forEach(b => { b.classList.toggle('on', b.dataset.s === k); b.textContent = (b.dataset.s === 'L' ? '左栏 · ' : '右栏 · ') + fmShow(FM[b.dataset.s].p).split('/').pop(); }); fmBar(); }
+async function fmLs(k, p) {
+  const P = FM[k]; if (p) { P.p = p; P.sel.clear(); P.anchor = null; fmSave(); }
+  const el = $('#fm' + k);
+  if (P.p.startsWith('dev:') && fmRaw(P.p) === '/' && FM.info) P.p = 'dev:' + FM.info.devRoot;
+  fmDraw(k, '<div class="note">读取中…</div>');
+  try { const j = await api('fm/ls', { p: P.p }); P.items = j.items; P.err = ''; }
+  catch (e) { P.items = []; P.err = e.message; }
+  const names = new Set(P.items.map(x => x.name)); [...P.sel].forEach(n => { if (!names.has(n)) P.sel.delete(n); });
+  fmDraw(k); if (FM.act === k) fmBar(); fmAct(FM.act);
+}
+function fmDraw(k, body) {
+  const P = FM[k], el = $('#fm' + k), ca = P.p.startsWith('ca:'), r = fmRaw(P.p);
+  const atTop = ca ? r === '/' : (FM.info && (r === FM.info.devRoot || r === '/'));
+  el.innerHTML = `<div class="hd"><div class="roots"><button data-r="ca" class="${ca ? 'on' : ''}">播放器</button><button data-r="dev" class="${ca ? '' : 'on'}">这台设备</button><span class="cnt">${P.items.length} 项${P.sel.size ? ' · 选了 ' + P.sel.size : ''}</span></div>
+    <div class="path"><button class="up" ${atTop ? 'disabled' : ''} title="上一层">↑</button><span>${esc(fmShow(P.p))}</span></div></div>
+    <div class="ls">${body || (P.err ? `<div class="note" style="color:var(--bad)">${esc(P.err)}</div>` : P.items.length ? P.items.map((x, i) => `<div class="fr ${P.sel.has(x.name) ? 'sel' : ''}" data-i="${i}"><span class="ck">${P.sel.has(x.name) ? '✓' : ''}</span><span class="ic">${x.dir ? '📁' : /\.(flac|mp3|m4a|wav|ogg|ape|dsf|dff|aac|wma|alac)$/i.test(x.name) ? '🎵' : '📄'}</span><span class="nm">${esc(x.name)}</span><span class="sz">${x.dir ? '' : fsz(x.size)}</span></div>`).join('') : '<div class="note">空文件夹</div>')}</div>`;
+  el.querySelectorAll('.roots button').forEach(b => b.onclick = e => { e.stopPropagation(); fmAct(k); fmLs(k, b.dataset.r === 'ca' ? 'ca:/Music' : 'dev:' + (FM.info ? FM.info.devRoot : '/')); });
+  el.querySelector('.up').onclick = e => { e.stopPropagation(); fmAct(k); const pr = r.replace(/\/[^/]*$/, '') || '/'; fmLs(k, (ca ? 'ca:' : 'dev:') + pr); };
+  el.querySelectorAll('.fr').forEach(row => {
+    const x = P.items[+row.dataset.i];
+    row.querySelector('.ck').onclick = e => { e.stopPropagation(); fmAct(k); fmToggle(k, x.name); };
+    row.onclick = e => { e.stopPropagation(); if (row._sw) { row._sw = false; return; } fmAct(k); if (x.dir) fmLs(k, (ca ? 'ca:' : 'dev:') + fmJoin(r, x.name)); else fmToggle(k, x.name); };
+    fmSwipe(k, row, +row.dataset.i);
+  });
+  if (P.focus && !body) { const i = P.items.findIndex(x => x.name === P.focus); const row = i >= 0 && el.querySelector(`.fr[data-i="${i}"]`);
+    if (row) { P.focus = null; setTimeout(() => { row.scrollIntoView({ block: 'center' }); row.animate([{ background: 'rgba(201,167,255,.55)' }, { background: 'rgba(150,110,255,.2)' }], { duration: 1400 }); }, 60); } }
+}
+/* MT 管理器那样：往右划一下 = 选中；再往右划另一个，中间的全选上。划已选中的 = 取消 */
+function fmSwipe(k, row, i) {
+  let x0 = 0, y0 = 0, on = false, id = null;
+  row.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; on = true; id = e.pointerId; row.style.transition = 'none'; });
+  row.addEventListener('pointermove', e => { if (!on || e.pointerId !== id) return; const dx = e.clientX - x0, dy = e.clientY - y0;
+    if (Math.abs(dy) > 24 && Math.abs(dy) > dx) { on = false; row.style.transform = ''; return; }
+    if (dx > 0) row.style.transform = 'translateX(' + Math.min(dx, 90) * .6 + 'px)'; });
+  const end = e => { if (!on) return; on = false; const dx = e.clientX - x0, dy = Math.abs(e.clientY - y0);
+    row.style.transition = 'transform .18s'; row.style.transform = '';
+    if (dx > 48 && dy < 30) { row._sw = true; fmAct(k); fmSwipeSel(k, i); } };
+  row.addEventListener('pointerup', end); row.addEventListener('pointercancel', () => { on = false; row.style.transform = ''; });
+}
+function fmSwipeSel(k, i) {
+  const P = FM[k], n = P.items[i].name;
+  if (P.sel.has(n)) { P.sel.delete(n); P.anchor = null; }
+  else if (P.anchor != null && P.items[P.anchor] && P.sel.has(P.items[P.anchor].name)) { const a = Math.min(P.anchor, i), b = Math.max(P.anchor, i); for (let j = a; j <= b; j++) P.sel.add(P.items[j].name); P.anchor = i; toast('选上了中间的 ' + (b - a + 1) + ' 项'); }
+  else { P.sel.add(n); P.anchor = i; }
+  fmDraw(k); fmBar();
+}
+/* 淘宝加购物车那样的抛物线：选中的每一行飞一个小音符到「导入」，落下时数字跳一下 */
+function flyToInbox(rects, n, total) {
+  const tg = [...document.querySelectorAll('[data-p="inbox"]')].find(b => { const r = b.getBoundingClientRect(); return r.width && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight; }) || $('#menu');   // 收起的抽屉里那个在屏幕外，不算
+  const t = tg.getBoundingClientRect(), tx = t.left + t.width / 2, ty = t.top + t.height / 2;
+  const src = rects.length ? rects.slice(0, 8) : [$('#fmbar').getBoundingClientRect()];
+  src.forEach((r, i) => {
+    const sx = r.left + 50, sy = r.top + r.height / 2;
+    const ox = document.createElement('div'), oy = document.createElement('div');
+    ox.className = 'flyx'; oy.className = 'flyy'; oy.textContent = '♪'; ox.appendChild(oy); document.body.appendChild(ox);
+    ox.style.left = sx + 'px'; ox.style.top = sy + 'px';
+    const d = 650 + Math.min(300, Math.abs(tx - sx) / 3), delay = i * 70;
+    ox.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${tx - sx}px)` }], { duration: d, delay, easing: 'linear', fill: 'forwards' });
+    const dy = ty - sy, h = Math.max(30, Math.min(140, sy - 30)), v = 2 * h + 2 * Math.sqrt(h * h + h * Math.max(0, dy)), g = dy + v;   // 真的抛物线：先往上 h 像素，再落进「导入」
+    const kf = []; for (let s2 = 0; s2 <= 16; s2++) { const t2 = s2 / 16; kf.push({ transform: `translateY(${(-v * t2 + g * t2 * t2).toFixed(1)}px) scale(${(1 - .45 * t2).toFixed(2)})`, offset: t2 }); }
+    oy.animate(kf, { duration: d, delay, easing: 'linear', fill: 'forwards' })
+      .onfinish = () => { ox.remove(); if (i === src.length - 1) bumpInbox(total, n); };
+  });
+}
+function bumpInbox(total, n) {
+  document.querySelectorAll('.inq').forEach(q => { const v = total != null ? total : (+q.dataset.n || 0) + n; q.dataset.n = v; q.textContent = v > 999 ? '999+' : v; q.style.display = v ? 'inline-flex' : 'none'; q.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.6)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' }); });
+  document.querySelectorAll('[data-p="inbox"]').forEach(b => b.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-4px)' }, { transform: 'translateY(0)' }], { duration: 300 }));
+}
+/* 从别的页面跳过来：右栏进到这个文件所在的文件夹，选中它并滚到它那一行 */
+function fmGoto(p) {
+  const i = p.lastIndexOf('/'), pre = p.slice(0, p.indexOf(':') + 1), dir = p.slice(0, i) || pre + '/', name = p.slice(i + 1);
+  FM.R.p = dir.endsWith(':') ? dir + '/' : dir; FM.R.sel = new Set([name]); FM.R.anchor = null; FM.R.focus = name; FM.act = 'R'; fmSave();
+  if (curPage === 'fm') { fmLs('R'); fmAct('R'); } else nav('fm');
+}
+function fmToggle(k, n) { const P = FM[k]; P.sel.has(n) ? P.sel.delete(n) : P.sel.add(n); fmDraw(k); fmBar(); }
+const FM_AUD = /\.(flac|mp3|m4a|wav|ogg|ape|dsf|dff|aac|wma|aiff?)$/i;
+const fmAud = P => P.items.filter(x => !x.dir && FM_AUD.test(x.name));
+function fmBar() {
+  const k = FM.act, P = FM[k], O = FM[fmOther(k)], n = P.sel.size, busy = FM.job && FM.job.state === 'run';
+  const allOn = P.items.length && n === P.items.length;
+  $('#fmbar').innerHTML = `<div class="info">${n ? '选了 ' + n + ' 项 · ' : '往右划一个文件选中，再划另一个，中间的全选上 · '}对面：${esc(fmShow(O.p))}</div>
+    <button class="btn" id="fmall">${allOn ? '全不选' : '全选'}</button><button class="btn" id="fminv" ${P.items.length ? '' : 'disabled'}>反选</button>
+    <button class="btn pri" id="fmcp" ${n && !busy ? '' : 'disabled'}>复制到对面</button><button class="btn pri" id="fmmv" ${n && !busy ? '' : 'disabled'}>移动到对面</button>
+    <button class="btn" id="fmrn" ${n === 1 ? '' : 'disabled'}>改名</button><button class="btn" id="fmrm" ${n && !busy ? '' : 'disabled'} style="color:var(--bad)">删除</button>
+    <button class="btn" id="fmmk">新建文件夹</button><button class="btn" id="fmrf">刷新</button>
+    <button class="btn pri" id="fmplay" ${P.p.startsWith('ca:') && fmAud(P).length ? '' : 'disabled'} title="选一首：从它开始放这个文件夹；选几首：只放选中的">▶ 播放</button><button class="btn" id="fmexit" style="margin-left:auto">退出 ›</button>`;
+  $('#fmall').onclick = () => { if (allOn) P.sel.clear(); else P.items.forEach(x => P.sel.add(x.name)); fmDraw(k); fmBar(); };
+  $('#fminv').onclick = () => { P.items.forEach(x => P.sel.has(x.name) ? P.sel.delete(x.name) : P.sel.add(x.name)); fmDraw(k); fmBar(); };
+  $('#fmcp').onclick = () => fmXfer('copy'); $('#fmmv').onclick = () => fmXfer('move');
+  $('#fmrn').onclick = async () => { const old = [...P.sel][0], t = await askText('改名', old); if (!t || t === old) return; api('fm/rename', { p: P.p.replace(/:.*/, ':') + fmJoin(fmRaw(P.p), old), name: t }).then(() => { toast('改好了'); P.sel.clear(); fmLs(k); if (O.p === P.p) fmLs(fmOther(k)); }).catch(e => toast(e.message)); };
+  $('#fmmk').onclick = async () => { const t = await askText('新文件夹名字', ''); if (!t) return; api('fm/mkdir', { p: P.p, name: t }).then(() => { fmLs(k); if (O.p === P.p) fmLs(fmOther(k)); }).catch(e => toast(e.message)); };
+  $('#fmrf').onclick = () => { fmLs('L'); fmLs('R'); };
+  $('#fmexit').onclick = () => nav('lyrics');   // 回到「正在播放」
+  $('#fmplay').onclick = () => {
+    const A = P.items.filter(x => !x.dir && FM_AUD.test(x.name)), selA = A.filter(x => P.sel.has(x.name));
+    const list = selA.length === 1 ? A : selA.length ? selA : A, start = selA.length === 1 ? A.indexOf(selA[0]) : 0;
+    api('fm/play', { paths: list.map(x => 'ca:' + fmJoin(fmRaw(P.p), x.name)), sizes: list.map(x => x.size), index: Math.max(0, start) })
+      .then(s => { show(s); loadLyrics(true); toast('开始播放' + (s.miss ? '（' + s.miss + ' 首播放器还没扫到，跳过了）' : '')); nav('lyrics'); }).catch(e => toast(e.message));
+  };
+  $('#fmrm').onclick = () => {
+    const sel = [...P.sel], dirs = P.items.filter(x => x.dir && P.sel.has(x.name)).length, where = P.p.startsWith('ca:') ? '播放器上' : '这台设备上';
+    sheet(`删除${where}的 ${sel.length} 项？`, [[`确定删除${dirs ? '（含 ' + dirs + ' 个文件夹和里面所有东西）' : ''}`, () => fmRun({ op: 'delete', src: sel.map(n => P.p.replace(/:.*/, ':') + fmJoin(fmRaw(P.p), n)) }, [k]), '删了找不回来']]);
+  };
+}
+function fmXfer(op) {
+  const k = FM.act, P = FM[k], O = FM[fmOther(k)], sel = [...P.sel];
+  if (P.p === O.p) return toast('两栏是同一个文件夹，先让对面进到别的文件夹');
+  const clash = sel.filter(n => O.items.some(x => x.name === n)).length;
+  if (P.p.startsWith('dev:') && O.p.startsWith('ca:')) {   // 设备 → 播放器：走「导入新歌」那一套（补信息、m4a 转 flac），文件飞进底下的「导入」
+    const rects = [...$('#fm' + k).querySelectorAll('.fr.sel')].map(e => e.getBoundingClientRect()).filter(r => r.width);
+    return sheet((op === 'copy' ? '复制 ' : '移动 ') + sel.length + ' 项到 ' + fmShow(O.p) + '？', [['放进导入队列', () => {
+      api('inbox/add', { paths: sel.map(n => fmJoin(fmRaw(P.p), n)), dest: fmRaw(O.p), move: op === 'move' }).then(j => {
+        flyToInbox(rects, j.added || sel.length, j.queueN); P.sel.clear(); fmDraw(k); fmBar();
+        toast('放进导入队列了：' + (j.added || 0) + ' 个文件，会补好信息再传' + (clash ? '（同名的会被替换）' : ''));
+        setTimeout(() => fmLs(fmOther(k)), 15000);
+      }).catch(e => toast(e.message));
+    }, '和网易云下载的一样处理：补歌名、歌手、专辑、封面，m4a 先转成 flac，再传到 ' + fmShow(O.p) + (op === 'move' ? '；传好后删掉设备上的原文件' : '')]]);
+  }
+  const go = conflict => fmRun({ op, src: sel.map(n => P.p.replace(/:.*/, ':') + fmJoin(fmRaw(P.p), n)), dst: O.p, conflict }, ['L', 'R']);
+  const what = (op === 'copy' ? '复制' : '移动') + ' ' + sel.length + ' 项到 ' + fmShow(O.p);
+  if (!clash) return sheet(what + '？', [['确定', () => go('rename'), P.p.slice(0, 3) !== O.p.slice(0, 3) ? '播放器和设备之间大约 2 MB/秒' : (op === 'move' ? '同一边移动很快，只是改个位置' : '')]]);
+  sheet(what + '，其中 ' + clash + ' 个对面已经有同名的', [['同名的自动改名', () => go('rename'), '加上 (1)、(2)'], ['跳过同名的', () => go('skip')], ['覆盖同名的', () => go('overwrite'), '对面原来那个会被替换']]);
+}
+function fmRun(b, refresh) {
+  api('fm/op', b).then(j => { FM.L.sel.clear(); FM.R.sel.clear(); fmDraw('L'); fmDraw('R'); FM.job = j.job; FM.refresh = refresh; fmDrawJob(j.job); fmPollJob(); fmBar(); }).catch(e => toast(e.message));
+}
+function fmPollJob() { clearTimeout(FM.poll); FM.poll = setTimeout(async () => {
+  try { const j = await api('fm/job', {}); FM.job = j.job; fmDrawJob(j.job); if (j.job && j.job.state === 'run') return fmPollJob(); fmLs('L'); fmLs('R'); fmBar(); } catch (e) { fmPollJob(); }
+}, 700); }
+function fmDrawJob(J) {
+  if (!J) return $('#fmjob').innerHTML = '';
+  const name = { copy: '复制', move: '移动', delete: '删除' }[J.op] || J.op, pct = J.bytes ? Math.min(100, 100 * J.doneBytes / J.bytes) : (J.files ? 100 * J.doneFiles / J.files : 0);
+  const st = { run: '进行中', done: '完成', part: '做完了，有 ' + J.failed + ' 个失败', err: '出错：' + J.err, cancel: '已取消' }[J.state];
+  const sp = J.ms > 0 ? J.doneBytes / (J.ms / 1000) : 0;
+  $('#fmjob').innerHTML = `<div class="job"><div class="nm"><b>${name} · ${J.doneFiles}/${J.files} 个${J.skipped ? '，跳过 ' + J.skipped : ''}</b><span>${J.bytes ? fsz(J.doneBytes) + ' / ' + fsz(J.bytes) : ''}</span></div>
+    <div class="prog"><i style="width:${(J.state === 'done' ? 100 : pct).toFixed(1)}%"></i></div>
+    <div class="sp"><span style="${J.state === 'run' ? '' : J.state === 'done' ? 'color:var(--ok)' : 'color:var(--bad)'}">${esc(st)}${J.state === 'run' && J.cur ? '：' + esc(J.cur) : ''}</span><span>${J.state === 'run' && J.op !== 'delete' && sp ? fsp(sp) + ' · ' : ''}${(J.ms / 1000).toFixed(0)} 秒 ${J.state === 'run' ? '<a href="#" id="fmstop">取消</a>' : '<a href="#" id="fmclr">收起</a>'}</span></div>
+    ${J.errs && J.errs.length ? '<p class="hint" style="color:var(--bad);margin:6px 0 0">' + J.errs.map(esc).join('<br>') + '</p>' : ''}</div>`;
+  if ($('#fmstop')) $('#fmstop').onclick = e => { e.preventDefault(); api('fm/cancel', {}); };
+  if ($('#fmclr')) $('#fmclr').onclick = e => { e.preventDefault(); $('#fmjob').innerHTML = ''; };
+}
 
 /* ---------- 传输（CA1000T ⇄ 这台设备） ---------- */
 let fdir = '/', fLoaded = false;
@@ -802,6 +1389,10 @@ async function mHome() {
   if (mKind === 'albums') return mAlbums();
   if (mKind === 'inbox') return inHome();
   if (mKind === 'flac') return flacHome();
+  if (mKind === 'org') return orgHome();
+  if (mKind === 'dup') return dupHome();
+  if (mKind === 'space') return spaceHome();
+  if (mKind === 'up') return upHome();
   if (mKind === 'dir') {
     V.innerHTML = `<div class="lsr"><input id="mdir" value="${esc(mDir)}"><button class="btn" id="mdirgo">列出</button></div><p class="hint">播放器上的文件夹，比如 /Music/待分类、/Music/纯音乐</p><div id="mlist"></div>`;
     $('#mdirgo').onclick = () => { mDir = $('#mdir').value.trim() || '/'; mLoad(); };
@@ -944,9 +1535,10 @@ async function mAlbum(a) {
 
 
 /* ---------- 导入文件夹：电脑上放新歌的文件夹（比如网易云下载 / 解码后的文件夹） ---------- */
-const IN_ST = { pw: ['要解压密码', 'lo'], zip7: ['rar：手机上解不了', 'lo'], zip: ['压缩包，等解压', ''], unzipping: ['正在解压', 'ok'], unzipped: ['已解压，里面的歌在下面', 'ok'], new: ['新的', ''], old: ['原来就有', 'lo'], wait: ['等下载完…', ''], up: ['正在传', 'ok'], done: ['已传到播放器', 'ok'], err: ['失败', 'lo'], locked: ['加密格式，播放器放不了', 'lo'], skip: ['已忽略', 'lo'] };
+const IN_ST = { pw: ['要解压密码', 'lo'], zip7: ['压缩包，等解压', ''], zip: ['压缩包，等解压', ''], unzipping: ['正在解压', 'ok'], unzipped: ['已解压，里面的歌在下面', 'ok'], new: ['新的', ''], old: ['原来就有', 'lo'], wait: ['等下载完…', ''], up: ['正在传', 'ok'], done: ['已传到播放器', 'ok'], err: ['失败', 'lo'], locked: ['加密格式，播放器放不了', 'lo'], skip: ['已忽略', 'lo'] };
 let inSel = new Set(), inPoll = null, inShowOld = false;
 async function inHome() {
+  if (APP) api('inbox/seen', {}).catch(() => {});   // 看过了：通知里的「已传好」从 0 重新数
   const V = $('#mview'); V.innerHTML = '<p class="hint">读取中…</p>';
   try { inDraw(await api('inbox')); } catch (e) { V.innerHTML = '<p class="hint" style="color:var(--bad)">' + esc(e.message) + '</p>'; }
 }
@@ -979,7 +1571,7 @@ function inFaq(j) {
     <dt>补信息查不到 / 拿不准怎么办？</dt><dd>原样传，不乱改。行上会写「没查到」或「拿不准，没改」，之后可以在「缺信息的歌」里手动挑。</dd>
     <dt>会联网发什么？</dt><dd>只有查资料这一步：把歌名、歌手、时长发给网易云和 Apple Music 的公开搜索。歌曲文件只在${PH ? '手机' : '电脑'}和播放器之间走家里的局域网，不经过任何服务器。</dd>
     <dt>会员歌（.ncm）呢？</dt><dd>.ncm 是加密的，播放器放不了，这里只标「加密格式」不传。你自己解码成 flac / mp3 放进同一个文件夹，就会按新歌处理。</dd>
-    <dt>压缩包呢？</dt><dd>${PH ? '.zip、.7z 在手机上就能解（第一次要在「百度网盘」卡片里允许读一个文件夹）；rar 手机上解不了，在网盘里「解压到网盘」后再下，或放进电脑版的导入文件夹。' : '.zip 直接解（中文文件名不乱码）；.7z / .rar 要电脑装了 7-Zip。解到同目录的「_解压/包名/」，里面的歌按新歌处理。'}</dd>
+    <dt>压缩包呢？</dt><dd>${PH ? '.zip、.7z、.rar 在手机上就能解，带密码的也行（第一次要在「百度网盘」卡片里允许读一个文件夹；密码填在「解压密码」里，会挨个试）。分卷的 rar（.part1.rar…）暂时不行。' : '.zip 直接解（中文文件名不乱码）；.7z / .rar 要电脑装了 7-Zip。解到同目录的「_解压/包名/」，里面的歌按新歌处理。'}</dd>
     <dt>传完在哪？</dt><dd>播放器的 ${esc(c.target)}。播放器自己更新曲库后才会出现在「曲库」里；新传的歌也会出现在「整理 → 新导入」。</dd>
   </dl></details>`;
   return faq;
@@ -995,7 +1587,7 @@ function inBaidu(j) {
   return `<div class="job srcc"><div class="nm"><b>百度网盘</b>${PH && !j.baidu ? '<span class="chip lo">没装百度网盘 App</span>' : ''}</div>
     <p class="hint">${PH ? '粘贴别人发的分享（链接 + 提取码，整段粘也行）→ 在网盘里点「下载」→ 下完这里自动接手（压缩包先解开）。' : '粘贴分享 → 打开分享页，在网页或网盘客户端里下载到导入文件夹。'}</p>
     <div class="lsr"><input id="bdlink" placeholder="https://pan.baidu.com/s/1xxxx 提取码: abcd"><button class="btn pri" id="bdgo">${PH ? '用网盘打开' : '打开分享页'}</button></div>
-    ${PH ? `<p class="hint" style="margin:4px 2px 0">${j.tree ? '读压缩包的文件夹：<b>' + esc(j.tree) + '</b>（zip、7z 自动解；rar 不行）<a href="#" id="bdtree2">换一个</a>' : '还没允许读压缩包（见上面「要你处理」）'}${j.pwN ? ' · 已存 ' + j.pwN + ' 个解压密码 <a href="#" id="bdpwadd">再加一个</a>' : ''}</p>` : ''}
+    ${PH ? `<p class="hint" style="margin:4px 2px 0">${j.tree ? '读压缩包的文件夹：<b>' + esc(j.tree) + '</b>（zip、7z、rar 自动解）<a href="#" id="bdtree2">换一个</a>' : '还没允许读压缩包（见上面「要你处理」）'}${j.pwN ? ' · 已存 ' + j.pwN + ' 个解压密码 <a href="#" id="bdpwadd">再加一个</a>' : ''}</p>` : ''}
     ${PH && !bdIn ? '<p class="hint" style="color:var(--bad)">「设置」的文件夹里没有 BaiduNetdisk：网盘下的散装歌不会被发现。</p>' : ''}
     <p class="hint" style="margin:4px 2px 0;opacity:.75">不碰你的百度账号，也不绕开限速或会员：下载都由你在网盘里自己点。</p></div>`;
 }
@@ -1015,9 +1607,21 @@ function inBaiduWire(j) {
 function inRow(x, sel) {
   const tg = x.tagged ? '<span class="chip ok">补了：' + esc(Object.keys(x.tagged).map(k => ({ title: '歌名', artist: '歌手', album: '专辑', track: '曲序', year: '年份', cover: '封面' })[k] || k).join('、')) + '</span>' : '';
   const ck = sel ? `<input type="checkbox" class="ck" data-p="${esc(x.path)}" ${inSel.has(x.path) ? 'checked' : ''}>` : '<span class="ckph"></span>';
-  return `<label class="row inr st-${x.state}">${ck}<div class="t"><b>${esc(x.name)}</b><span>${x.size ? fsz(x.size) + ' · ' : ''}${esc(x.dir)}</span><div><span class="chip ${(IN_ST[x.state] || [])[1] || ''}">${(IN_ST[x.state] || [x.state])[0]}${x.state === 'unzipped' && x.n >= 0 ? '（' + x.n + ' 首）' : ''}</span>${x.state === 'up' && x.step ? '<span class="chip ok">正在：' + esc(x.step) + '</span>' : ''}${x.conv && x.state === 'done' ? '<span class="chip ok">m4a → flac</span>' : ''}${tg}${x.state === 'done' && !x.tagged && x.why ? '<span class="chip">' + esc(x.why) + '</span>' : ''}${x.err && !['pw', 'zip7'].includes(x.state) ? '<span class="chip lo">' + esc(x.err) + '</span>' : ''}${x.state === 'done' && x.to ? '<span class="chip">→ ' + esc(x.to) + '</span>' : ''}</div></div></label>`;
+  // 传好了的：整行点一下 = 在「文件管理」里打开播放器上它所在的文件夹（选中这首）；还没传的：「打开文件夹」看设备上的原文件
+  const go = APP && x.state === 'done' && x.to ? 'ca:' + x.to : '';
+  const goDev = APP && !go && x.path && x.path.startsWith('/') ? `<button type="button" class="btn sm ingo" data-go="dev:${esc(x.path)}">打开文件夹</button>` : '';
+  const T = go ? 'div' : 'label';
+  // 正在传 / 正在解压的：右边一条进度条（转 flac、上传有百分比；查资料、解压这种没法算的就来回走）
+  const busy = ['up', 'unzipping'].includes(x.state), pc = x.pct >= 0 ? Math.min(100, x.pct) : -1;
+  const prog = busy ? `<div class="inprog" title="${esc(x.step || '')}"><div class="ipb ${pc < 0 ? 'ind' : ''}"><i style="width:${pc < 0 ? 35 : pc}%"></i></div><small>${esc(x.state === 'unzipping' ? '解压' : x.phase || '准备')}${pc >= 0 ? ' ' + pc + '%' : ''}${x.phase === '上传' && x.bps > 0 ? ' · ' + fsz(x.bps) + '/s' : ''}</small></div>` : '';
+  return `<${T} class="row inr st-${x.state}${go ? ' ingo-row' : ''}" ${go ? `data-go="${esc(go)}" title="打开播放器上它所在的文件夹"` : ''}>${ck}<div class="t"><b>${esc(x.name)}</b><span>${x.size ? fsz(x.size) + ' · ' : ''}${esc(x.dir)}</span><div><span class="chip ${(IN_ST[x.state] || [])[1] || ''}">${(IN_ST[x.state] || [x.state])[0]}${x.state === 'unzipped' && x.n >= 0 ? '（' + x.n + ' 首）' : ''}</span>${x.state === 'up' && x.step ? '<span class="chip ok">正在：' + esc(x.step) + '</span>' : ''}${x.conv && x.state === 'done' ? '<span class="chip ok">m4a → flac</span>' : ''}${tg}${x.state === 'done' && !x.tagged && x.why ? '<span class="chip">' + esc(x.why) + '</span>' : ''}${x.err && !['pw', 'zip7'].includes(x.state) ? '<span class="chip lo">' + esc(x.err) + '</span>' : ''}${x.replaced ? '<span class="chip ok">替换了 ' + esc(x.replaced) + '</span>' : ''}${x.state === 'done' && x.to ? '<span class="chip">→ ' + esc(x.to) + '</span>' : ''}${go ? '<span class="chip ok">打开所在文件夹 ›</span>' : ''}</div></div>${prog}${busy ? '' : goDev}</${T}>`;
 }
 let inShowDone = false;
+/* 导入页的几组歌都能折叠，默认收着；展开/收起记在本机，刷新不丢 */
+let inFold = {}; try { inFold = JSON.parse(localStorage.getItem('sm_in_fold') || '{}'); } catch (e) {}
+function inBox(k, title, n, hint, inner) {
+  return `<details class="job fold" data-k="${k}" ${inFold[k] ? 'open' : ''}><summary class="nm"><b>${title}</b><span class="fcnt">${n}</span><span class="hint">${hint || ''}</span><i class="fchev"></i></summary>${inner}</details>`;
+}
 function inDraw(j) {
   const V = $('#mview'), c = j.cfg, I = j.items || [], cnt = j.counts || {}, PH = c.phone, WHERE = PH ? '手机' : '电脑';
   const now = j.now || Date.now(), ago = j.lastScan ? Math.max(0, Math.round((now - j.lastScan) / 1000)) : -1;
@@ -1051,14 +1655,14 @@ function inDraw(j) {
   const newL = I.filter(x => x.state === 'new' && !goes(x)), errL = I.filter(x => x.state === 'err');
   if (MODE0 === 'list' && newL.length) acts.push(`<div class="act"><div><b>${newL.length} 首新歌等你传</b><small>自动传关着。也可以在下面挑着传</small></div><button class="btn pri" id="inall">全部传到播放器</button></div>`);
   if (errL.length) acts.push(`<div class="act"><div><b>${errL.length} 个失败了</b><small>${esc((errL[0].err || '').slice(0, 90))}${(errL[0].err || '').length > 90 ? '…' : ''}</small></div><button class="btn" id="inretry">重试</button></div>`);
-  if (n('zip7')) acts.push(`<div class="act"><div><b>${n('zip7')} 个 rar 手机上解不了</b><small>在百度网盘里点开它「解压到网盘」再下里面的歌，或者放进电脑版的导入文件夹</small></div></div>`);
   const todoBox = acts.length ? `<div class="job intodo"><div class="nm"><b>要你处理</b></div>${acts.join('')}</div>` : '';
   // ---- 3. 正在处理（流程条 + 列表） ----
-  const busyBox = busyL.length ? `<div class="job"><div class="nm"><b>正在处理</b><span class="hint" style="margin-left:8px">${c.auto ? '不用管，处理完会出现在「已传到播放器」' : ''}</span></div>${inFlow(j)}<div class="list">${busyL.slice(0, 30).map(x => inRow(x, false)).join('')}</div></div>` : '';
+  const upNow = busyL.find(x => x.state === 'up' || x.state === 'unzipping');
+  const busyBox = busyL.length ? inBox('busy', '正在处理', busyL.length + ' 首', upNow ? '现在：' + esc(upNow.name) : (c.auto ? '不用管，处理完会出现在「已传到播放器」' : ''), `${inFlow(j)}<div class="list">${busyL.slice(0, 30).map(x => inRow(x, false)).join('')}</div>${busyL.length > 30 ? `<p class="hint" style="margin:6px 4px 0">还有 ${busyL.length - 30} 首排在后面</p>` : ''}`) : '';
   // ---- 4. 等你处理的列表（可勾选） ----
-  const listTodo = todoL.length || (inShowOld && restL.length) ? `<div class="job"><div class="nm"><b>等你处理</b><span class="hint" style="margin-left:8px">勾上要的，点下面「传到播放器」</span></div><div class="list">${todoL.concat(inShowOld ? restL : []).map(x => inRow(x, ['new', 'old', 'err', 'skip', 'zip', 'pw'].includes(x.state) && x.state !== 'pw')).join('')}</div></div>` : '';
+  const listTodo = todoL.length || (inShowOld && restL.length) ? inBox('todo', '等你处理', (todoL.length + (inShowOld ? restL.length : 0)) + ' 首', '勾上要的，点下面「传到播放器」', `<div class="list">${todoL.concat(inShowOld ? restL : []).map(x => inRow(x, ['new', 'old', 'err', 'skip', 'zip', 'pw'].includes(x.state) && x.state !== 'pw')).join('')}</div>`) : '';
   // ---- 5. 已传 ----
-  const doneBox = doneL.length ? `<div class="job"><div class="nm"><b>已传到播放器</b><span class="hint" style="margin-left:8px">最近的在上面</span></div><div class="list">${doneL.slice(0, inShowDone ? 300 : 5).map(x => inRow(x, false)).join('')}</div>${doneL.length > 5 ? `<button class="btn sm" id="indone">${inShowDone ? '收起' : '看全部 ' + doneL.length + ' 条'}</button>` : ''}</div>` : '';
+  const doneBox = doneL.length ? inBox('done', '已传到播放器', doneL.length + ' 首', '最近的在上面', `<div class="list">${doneL.slice(0, inShowDone ? 300 : 5).map(x => inRow(x, false)).join('')}</div>${doneL.length > 5 ? `<button class="btn sm" id="indone">${inShowDone ? '只看最近 5 条' : '看全部 ' + doneL.length + ' 条'}</button>` : ''}`) : '';
   const empty = !busyL.length && !todoL.length && !doneL.length ? `<p class="hint" style="text-align:center;margin:14px 0">${(c.dirs || []).length ? '现在没有新歌。' + (PH ? '在网易云或百度网盘里下载' : '往文件夹里放歌') + '，几秒到一分钟内会出现在这里。' : '先在下面「来源」里填' + WHERE + '上放新歌的文件夹。'}</p>` : '';
   // ---- 6. 来源 ----
   const src = `<div class="nm" style="margin:16px 4px 6px"><b>来源</b></div><div class="srcs">
@@ -1079,6 +1683,8 @@ function inDraw(j) {
   V.querySelectorAll('#inmode [data-m]').forEach(b => b.onclick = () => cfg({ mode: b.dataset.m }).then(() => toast({ ask: '以后下完一首就问你要不要传', auto: '以后下完就自己传', list: '以后新歌只列出来' }[b.dataset.m])));
   $('#intag').onchange = e => cfg({ tag: e.target.checked });
   $('#indirok').onclick = () => api('inbox/config', { dirs: $('#indirs').value.split(/\s*;\s*/).filter(Boolean) }).then(j2 => { toast('已保存。新加的文件夹里已有的歌记为“原来就有”'); inSel.clear(); inDraw(j2); }).catch(e => toast(e.message));
+  V.querySelectorAll('[data-go]').forEach(el => el.onclick = e => { e.preventDefault(); e.stopPropagation(); fmGoto(el.dataset.go); });
+  V.querySelectorAll('details.fold').forEach(d => d.ontoggle = () => { inFold[d.dataset.k] = d.open; try { localStorage.setItem('sm_in_fold', JSON.stringify(inFold)); } catch (e) {} });
   const st = $('#inset'); st.ontoggle = () => { try { localStorage.setItem('sm_in_set', st.open ? '1' : '0'); } catch (e) {} };
   if ($('#inold')) $('#inold').onclick = () => { inShowOld = !inShowOld; inDraw(j); };
   if ($('#indone')) $('#indone').onclick = () => { inShowDone = !inShowDone; inDraw(j); };
@@ -1099,10 +1705,348 @@ function inDraw(j) {
     api('inbox/upload', { paths: songs }).then(r => { toast('开始处理 ' + r.started + ' 首'); inSel.clear(); inHome(); }).catch(e => toast(e.message)); };
   upd();
   // 在看这一页时一直轻轻刷新：下完一首，这里就能看到它一步步走（忙时 3 秒一次，闲时 15 秒）
-  clearInterval(inPoll); inPoll = setInterval(() => { if (mKind !== 'inbox' || curTab !== 'meta') return clearInterval(inPoll); const ae = document.activeElement; if (ae && /^(indirs|bdlink|bdpw)$/.test(ae.id)) return; api('inbox').then(j2 => { const same = JSON.stringify([j2.items, j2.busy, j2.cfg, j2.tree, j2.pwN]) === JSON.stringify([j.items, j.busy, j.cfg, j.tree, j.pwN]); if (!same) { inDraw(j2); inBadge(); } }).catch(() => {}); }, (j.busy || busyL.length) ? 3000 : 15000);
+  clearInterval(inPoll); inPoll = setInterval(() => { if (mKind !== 'inbox' || curTab !== 'meta') return clearInterval(inPoll); const ae = document.activeElement; if (ae && /^(indirs|bdlink|bdpw)$/.test(ae.id)) return; api('inbox').then(j2 => { const same = JSON.stringify([j2.items, j2.busy, j2.cfg, j2.tree, j2.pwN]) === JSON.stringify([j.items, j.busy, j.cfg, j.tree, j.pwN]); if (!same) { inDraw(j2); inBadge(); } }).catch(() => {}); }, (j.busy || busyL.length) ? 1500 : 15000);
 }
 // ---------- 转成 flac：CA1000T 放不了 m4a，用电脑上的 ffmpeg 无损转（和 tran.bat 一个规矩，只是文件在播放器上） ----------
 let flacPoll = null, flacDir = '/Music', flacOpen = {};
+/* ---------- 自动整理：按歌手 / 专辑放进 /Music/歌手/…；歌手总共只有一两首的不动 ---------- */
+let orgOpt = { artistMin: 3, albumMin: 3, memory: false }, orgPlan = null, orgOff = new Set(), libPollT = 0;
+try { Object.assign(orgOpt, JSON.parse(localStorage.getItem('sm_org') || '{}')); } catch (e) {}
+const libShort = p => String(p).replace(/^\/Music\//, '');
+async function orgHome() {
+  const V = $('#mview'); let j = {}; try { j = await api('lib/job', {}); } catch (e) {}
+  V.innerHTML = `<div class="job"><div class="nm"><b>按歌手、专辑自动整理</b></div>
+    <p class="hint" style="margin:6px 0 8px">把歌移到 <b>/Music/歌手/歌手名/专辑名/</b>。一个歌手总共只有 ${orgOpt.artistMin - 1} 首以内的不动，留在原来的地方；专辑不到 ${orgOpt.albumMin} 首的直接放在歌手文件夹里。「纯音乐」文件夹不动。歌单里的路径会跟着改，整理完可以撤销。</p>
+    <div class="act"><div><b>歌手至少几首才整理</b><small>少于这个数的歌手，歌留在原地</small></div><select id="oga">${[2, 3, 4, 5, 6].map(n => `<option ${n === orgOpt.artistMin ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <div class="act"><div><b>专辑至少几首才单独建文件夹</b><small>不够的就直接放在歌手文件夹里</small></div><select id="ogb">${[2, 3, 4, 5].map(n => `<option ${n === orgOpt.albumMin ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <div class="act"><div><b>记忆文件夹也整理</b><small>Fabulous（朋友的歌单）、yujiang（网易云歌单），默认不动</small></div><input type="checkbox" class="ck" id="ogm" ${orgOpt.memory ? 'checked' : ''}></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn pri" id="ogplan">生成整理方案</button><button class="btn" onclick="rsStart()">↻ 让播放器更新曲库</button><button class="btn" id="ogplan2" title="播放器上最近有改动时用">先重新读一遍曲库</button>${j.canUndo ? '<button class="btn" id="ogundo">撤销上次整理</button>' : ''}</div></div>
+    <div id="libjob"></div><div id="ogout"></div>`;
+  const save = () => { orgOpt = { artistMin: +$('#oga').value, albumMin: +$('#ogb').value, memory: $('#ogm').checked }; try { localStorage.setItem('sm_org', JSON.stringify(orgOpt)); } catch (e) {} };
+  ['#oga', '#ogb', '#ogm'].forEach(k => $(k).onchange = () => { save(); orgHome(); });
+  $('#ogplan').onclick = () => orgMake(false); $('#ogplan2').onclick = () => orgMake(true);
+  if ($('#ogundo')) $('#ogundo').onclick = () => sheet('把上次整理移动过的歌放回原来的位置？', [['撤销', () => api('lib/undo', {}).then(() => libPoll(orgHome)).catch(e => toast(e.message)), '歌单里的路径也会改回去']]);
+  if (j.job && j.job.state === 'run') libPoll(orgHome); else if (j.job) libJobDraw(j.job); if (orgPlan && !(j.job && j.job.state === 'run')) orgDraw();
+}
+async function orgMake(refresh) {
+  $('#ogout').innerHTML = '<p class="hint" style="padding:10px">正在看曲库里每首歌的歌手和专辑…' + (refresh ? '（重新读曲库要一两分钟）' : '') + '</p>';
+  try { orgPlan = await api('lib/plan', Object.assign({ refresh }, orgOpt)); orgOff = new Set(); orgDraw(); } catch (e) { $('#ogout').innerHTML = `<p class="hint" style="color:var(--bad);padding:10px">${esc(e.message)}</p>`; }
+}
+function orgDraw() {
+  const P = orgPlan, el = $('#ogout'); if (!P || !el) return;
+  const G = P.groups, on = G.filter(g => !orgOff.has(g.artist)), n = on.reduce((a, g) => a + g.moves.filter(m => !m.clash).length, 0);
+  const pill = (t, v) => v ? `<span class="pill">${t} ${v}</span>` : '';
+  el.innerHTML = `<div class="job"><div class="nm"><b>要移动 ${P.moveN} 首，${G.length} 个歌手</b></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">${pill('歌手只有 ' + (P.artistMin - 1) + ' 首以内，不动', P.stayFew)}${pill('已经在对的位置', P.already)}${pill('纯音乐，不动', P.skipInst)}${pill('记忆文件夹，不动', P.skipMem)}${pill('没有歌手信息，不动', P.skipNoArtist)}${pill('目标位置有同名文件，跳过', P.clash)}</div>
+    <p class="hint" style="margin:0">点歌手展开看每首从哪移到哪；不想动的歌手把勾去掉。</p></div>
+    ${G.map((g, i) => `<details class="job fold" data-k="og${i}"><summary class="nm"><input type="checkbox" class="ck ogck" data-a="${esc(g.artist)}" ${orgOff.has(g.artist) ? '' : 'checked'}><b>${esc(g.artist)}</b><span class="fcnt">${g.n} 首</span><span class="hint">移动 ${g.moves.filter(m => !m.clash).length}${g.stay ? '，' + g.stay + ' 首已经在位' : ''}</span><i class="fchev"></i></summary>
+      <div class="list">${g.moves.map(m => `<div class="row" style="display:block;padding:7px 4px;${m.clash ? 'opacity:.5' : ''}"><div style="font-size:13px">${esc(m.title)}${m.clash ? '（那里已有同名文件，跳过）' : ''}</div><div class="hint" style="font-size:11.5px;word-break:break-all">${esc(libShort(Lib0.dir(m.from)))} → <span style="color:var(--acc2)">${esc(libShort(Lib0.dir(m.to)))}</span></div></div>`).join('')}</div></details>`).join('')}
+    ${G.length ? `<div class="fmbar"><div class="info">选了 ${on.length} 个歌手，移动 ${n} 首；文件只是换位置，不改内容</div><button class="btn pri" id="ogapply" ${n ? '' : 'disabled'}>开始整理</button></div>` : '<p class="hint" style="padding:10px">没有要整理的，都已经在对的位置了。</p>'}`;
+  el.querySelectorAll('.ogck').forEach(c => { c.onclick = e => e.stopPropagation(); c.onchange = () => { c.checked ? orgOff.delete(c.dataset.a) : orgOff.add(c.dataset.a); orgDraw(); }; });
+  if ($('#ogapply')) $('#ogapply').onclick = () => {
+    const moves = []; on.forEach(g => g.moves.forEach(m => { if (!m.clash) moves.push({ from: m.from, to: m.to }); }));
+    sheet(`移动 ${moves.length} 首歌到 /Music/歌手/ 下面？`, [['开始整理', () => api('lib/apply', { moves }).then(() => { orgPlan = null; $('#ogout').innerHTML = ''; libPoll(orgHome); }).catch(e => toast(e.message)), '同一个播放器里换位置，很快；歌单会跟着改；做完可以撤销']]);
+  };
+}
+const Lib0 = { dir: p => p.replace(/\/[^/]*$/, '') || '/' };
+/* 播放器更新曲库：整理 / 撤销 / 删重复 / 删歌后自动开始，也可以手动点。右下角小条显示进度，好了提示一声，各页面的曲库数据跟着换新 */
+let rsT = 0, rsWas = '';
+function rsStart() { api('lib/rescan', { start: true }).then(() => { toast('已让播放器更新曲库，好了会告诉你（一般几分钟）'); rsWatch(); }).catch(e => toast(e.message)); }
+function rsWatch() { clearTimeout(rsT); rsT = setTimeout(async () => {
+  let j; try { j = (await api('lib/rescan', {})).rescan; } catch (e) { return rsWatch(); }
+  let pill = $('#rspill'); if (!pill) { pill = document.createElement('div'); pill.id = 'rspill'; document.body.appendChild(pill); }
+  if (j.state === 'run') { const p = Math.max(2, Math.min(100, j.pct || 0)), ST = ['', '碰一下', '等开始', '在更新', '读歌曲', '读文件夹'];
+    pill.innerHTML = `<div class="rh"><b>更新播放器曲库</b><span>${p}%</span></div><div class="stbar rb"><i style="width:${p}%"></i></div><div class="rm">${esc(j.msg || '')}</div><div class="rs">${ST.slice(1).map((t, k) => `<span class="${k + 1 < j.step ? 'ok' : k + 1 === j.step ? 'now' : ''}">${t}</span>`).join('')}</div>`;
+    pill.className = 'on'; rsWas = 'run'; return rsWatch(); }
+  pill.className = '';
+  if (rsWas === 'run') { toast(j.msg || '好了'); if (j.state === 'done') { libHits = null; RCL = null; sspT = 0; sideSpace(true); if (curTab === 'lib' && !libQ) open(path[path.length - 1].id, path[path.length - 1].title, false); } }
+  rsWas = j.state;
+}, rsWas === 'run' ? 2000 : 1500); }
+setInterval(() => { if (rsWas !== 'run' && !document.hidden) api('lib/rescan', {}).then(r => { if (r.rescan && r.rescan.state === 'run') rsWatch(); }).catch(() => {}); }, 15000);   // 别处（整理任务、另一台设备）开始的更新也能看到
+setTimeout(() => api('lib/rescan', {}).then(r => { if (r.rescan && r.rescan.state === 'run') rsWatch(); }).catch(() => {}), 3000);
+
+function libPoll(done) { clearTimeout(libPollT); libPollT = setTimeout(async () => {
+  try { const j = await api('lib/job', {}); libJobDraw(j.job); if (j.job && j.job.state === 'run') return libPoll(done); if (j.job && j.job.state !== 'err') rsWatch(); if (done) done(); } catch (e) { libPoll(done); }
+}, 700); }
+function libJobDraw(J) {
+  const el = $('#libjob'); if (!el) return; if (!J) return el.innerHTML = '';
+  const name = { organize: '整理', undo: '撤销整理', dupdel: '删除重复' }[J.kind] || J.kind, pct = J.total ? 100 * J.done / J.total : 0;
+  const st = { run: '进行中', done: '完成', part: '做完了，有 ' + J.failed + ' 个没成功', err: '出错：' + J.err, stop: '停了' }[J.state];
+  el.innerHTML = `<div class="job"><div class="nm"><b>${name} · ${J.done}/${J.total}</b><span>${(J.ms / 1000).toFixed(0)} 秒</span></div><div class="prog"><i style="width:${(J.state === 'done' ? 100 : pct).toFixed(1)}%"></i></div>
+    <div class="sp"><span style="${J.state === 'run' ? '' : J.state === 'done' ? 'color:var(--ok)' : 'color:var(--bad)'}">${esc(st)}${J.state === 'run' && J.cur ? '：' + esc(J.cur) : ''}</span>${J.state === 'run' ? '<a href="#" id="libstop">停下</a>' : ''}</div>
+    ${J.errs && J.errs.length ? '<p class="hint" style="color:var(--bad);margin:6px 0 0">' + J.errs.map(esc).join('<br>') + '</p>' : ''}
+    ${J.state !== 'run' && J.kind !== 'dupdel' ? '<p class="hint" style="margin:6px 0 0">播放器的曲库要等它自己重新扫描才会显示新位置；群星里的歌单已经改好了。</p>' : ''}</div>`;
+  if ($('#libstop')) $('#libstop').onclick = e => { e.preventDefault(); api('lib/stop', {}); };
+}
+
+/* ---------- 重复歌曲：一样的文件默认只留一份；同一首歌的不同版本只列出来，你自己挑 ---------- */
+/* ---------- 音质升级：有损的歌去网易云 / QQ / 酷我 / 酷狗查有没有无损；你在那边下，导入时自动替换旧的 ---------- */
+let upRes = null, upF = 'all', upHi = false, upPollT = 0;
+try { upHi = localStorage.getItem('sm_up_hi') === '1'; } catch (e) {}
+const UP_LV = { lossless: ['无损', 'ok'], hires: ['Hi-Res', 'ok'], lossy: ['只有有损', 'lo'], none: ['没找到', 'lo'], err: ['没查成', 'lo'] };
+function upOpen(u) { try { StarryApp.openUrl(u); } catch (e) { window.open(u, '_blank'); } }
+async function upHome() {
+  const V = $('#mview'); V.innerHTML = '<p class="hint" style="padding:10px">读曲库…</p>';
+  let cfg = {}; try { [upRes, cfg] = await Promise.all([api('up/list', { hires: upHi }), api('up/cfg', {})]); } catch (e) { V.innerHTML = `<p class="hint" style="color:var(--bad);padding:10px">${esc(e.message)}</p>`; return; }
+  const R = upRes, I = R.items, fm = Object.entries(R.fmts).sort((a, b) => b[1] - a[1]).map(([k, v]) => k.toUpperCase() + ' ' + v).join(' · ');
+  const todo = I.filter(x => !x.res).length, want = x => x.level === 'cd' ? 'hires' : 'lossless';
+  const has = x => x.res && x.res[want(x)], none = x => x.res && !x.res[want(x)];
+  const F = { all: I, has: I.filter(has), none: I.filter(none), todo: I.filter(x => !x.res) }, L = F[upF] || I;
+  const done = (cfg.done || []).slice(-5).reverse();
+  V.innerHTML = `<div class="job"><div class="nm"><b>音质升级</b></div>
+    <p class="hint" style="margin:6px 0 8px">播放器上有损的歌（mp3、aac 这些）一首首去<b>网易云、QQ 音乐、酷我、酷狗</b>查有没有无损版，只查「有没有」。有的话点平台名跳过去，在那个 App 里下载；下好后照常导入，碰到同一首的有损版会<b>自动替换</b>：放到旧文件的位置，删旧的，歌单换成新的。会员歌下载下来是加密格式（.ncm / .kwm / .mflac / .kgm），要自己先解码成 flac。</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"><span class="pill">有损 ${R.lossy}</span><span class="pill">CD 级无损 ${R.cd}</span><span class="pill">Hi-Res ${R.hires}</span><span class="pill" style="opacity:.75">${esc(fm)}</span></div>
+    <div class="act"><div><b>也找 Hi-Res</b><small>16bit 的无损也查一遍有没有 24bit / Hi-Res 版</small></div><input type="checkbox" class="ck" id="uphi" ${upHi ? 'checked' : ''}></div>
+    <div class="act"><div><b>下载到无损版时自动替换旧的</b><small>歌名、歌手一样、时长差不到 3 秒才算同一首；Live、伴奏这类不算</small></div><input type="checkbox" class="ck" id="uprep" ${cfg.replace ? 'checked' : ''}></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn pri" id="upgo" ${todo ? '' : 'disabled'}>去四个平台查（${todo} 首没查过）</button><button class="btn" id="upagain" ${I.length ? '' : 'disabled'}>全部重新查</button></div></div>
+    <div id="upjob"></div>
+    ${done.length ? `<div class="job"><div class="nm"><b>最近替换的</b></div>${done.map(d => `<p class="hint" style="margin:4px 0;word-break:break-all">${esc(libShort(d.old))} → <span style="color:var(--ok)">${esc(d.new.split('/').pop())}</span></p>`).join('')}</div>` : ''}
+    <div class="seg upseg" style="margin:10px 0 6px">${[['all', '全部 ' + I.length], ['has', '能升级 ' + F.has.length], ['none', '都没有 ' + F.none.length], ['todo', '没查 ' + F.todo.length]].map(([k, t]) => `<button data-f="${k}" class="btn sm ${upF === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <div class="job"><div class="list">${L.slice(0, 400).map((x, i) => upRow(x)).join('') || '<p class="hint" style="padding:8px">没有</p>'}</div>${L.length > 400 ? `<p class="hint">只显示前 400 首</p>` : ''}</div>`;
+  $('#uphi').onchange = e => { upHi = e.target.checked; try { localStorage.setItem('sm_up_hi', upHi ? '1' : '0'); } catch (e2) {} upHome(); };
+  $('#uprep').onchange = e => api('up/cfg', { replace: e.target.checked }).then(() => toast(e.target.checked ? '下载到无损版会自动替换' : '不自动替换了'));
+  V.querySelectorAll('.upseg button').forEach(b => b.onclick = () => { upF = b.dataset.f; upHome(); });
+  $('#upgo').onclick = () => api('up/check', { items: I.filter(x => !x.res) }).then(() => upPoll()).catch(e => toast(e.message));
+  $('#upagain').onclick = () => sheet('把 ' + I.length + ' 首全部重新查一遍？', [['重新查', () => api('up/check', { items: I, again: true }).then(() => upPoll()).catch(e => toast(e.message)), '每首大约 2 秒']]);
+  V.querySelectorAll('[data-link]').forEach(a => a.onclick = e => { e.preventDefault(); upOpen(a.dataset.link); });
+  if (R.job && R.job.state === 'run') upPoll(); else upJobDraw(R.job);
+}
+function upRow(x) {
+  const q = [x.fmt.toUpperCase(), x.kbps ? x.kbps + 'k' : '', x.level === 'cd' && x.bits ? x.bits + 'bit' : ''].filter(Boolean).join(' · ');
+  const want = x.level === 'cd' ? 'hires' : 'lossless';
+  const chips = x.res ? x.res.src.map(s => { const k = s.err ? 'err' : !s.found ? 'none' : s.hires ? 'hires' : s.lossless ? 'lossless' : 'lossy'; const good = s.found && s[want];
+    return `<a href="#" ${s.link ? `data-link="${esc(s.link)}"` : ''} class="pill" style="text-decoration:none;${good ? 'color:var(--ok);border-color:rgba(127,224,170,.45)' : 'opacity:.6'}" title="${esc(s.err || s.title ? (s.title || '') + ' — ' + (s.artist || '') + (s.album ? ' · ' + s.album : '') : '')}">${s.name} ${UP_LV[k][0]}</a>`; }).join('') : '<span class="hint">还没查</span>';
+  return `<div class="row" style="display:block;padding:8px 4px"><div style="display:flex;gap:8px;align-items:baseline"><b style="font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.title)}<span class="hint" style="font-weight:400"> — ${esc(x.artist || '')}</span></b><span class="hint" style="flex:none">${esc(q)}</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px">${chips}</div></div>`;
+}
+function upPoll() { clearTimeout(upPollT); upPollT = setTimeout(async () => {
+  try { const j = await api('up/job', {}); upJobDraw(j.job); if (j.job && j.job.state === 'run') { if (j.job.done % 10 === 0 && j.job.done) { const sc = $('main').scrollTop; await upHome(); $('main').scrollTop = sc; return; } return upPoll(); } if (curTab === 'meta' && mKind === 'up') upHome(); } catch (e) { upPoll(); }
+}, 1500); }
+function upJobDraw(J) {
+  const el = $('#upjob'); if (!el) return; if (!J) return el.innerHTML = '';
+  el.innerHTML = `<div class="job"><div class="nm"><b>${J.state === 'run' ? '正在查' : '查完了'} · ${J.done}/${J.total}</b><span>找到 ${J.found} 首能升级</span></div><div class="prog"><i style="width:${(J.total ? 100 * J.done / J.total : 100).toFixed(1)}%"></i></div>
+    <div class="sp"><span>${J.state === 'run' && J.cur ? '在查：' + esc(J.cur) : ''}</span>${J.state === 'run' ? '<a href="#" id="upstop">停下</a>' : ''}</div></div>`;
+  if ($('#upstop')) $('#upstop').onclick = e => { e.preventDefault(); api('up/stop', {}); };
+}
+
+let dupRes = null;
+/* ---------- 连接记录：点顶上的「CA1000T」看最近什么时候断、断了多久、为什么 ---------- */
+$('#conn').style.cursor = 'pointer';
+$('#conn').onclick = async () => {
+  let j; try { j = await api('conn'); } catch (e) { return toast('这个版本看不到连接记录'); }
+  const L = (j.log || []).slice(0, 40), tm = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const K = { down: ['⛔', '断开'], back: ['✅', '连上'], fail: ['⚠️', '没回应'], slow: ['🐢', '慢'], start: ['↻', 'App 启动'] };
+  $('#sheetbox').innerHTML = `<h3>播放器连接</h3>
+    <div class="list" style="margin:0 0 8px"><div class="row"><span class="i">${j.online ? '✅' : '⛔'}</span><div class="t"><b>播放控制（DLNA）</b><span>${j.online ? '正常：播放、切歌、曲库都能用' : '没回应：播放器息屏省电或不在网里'}</span></div></div><div class="row"><span class="i">${j.fileDrop ? '✅' : '⛔'}</span><div class="t"><b>文件传输（AK File Drop）</b><span>${j.fileDrop ? '开着：歌单、传歌、删歌、导入、收藏同步都能用' : '关着：在播放器上打开 AK File Drop（不开不影响播放，只是歌单显示副本、传歌删歌导入暂停）'}</span></div></div></div>
+    <p class="hint" style="margin:0 0 8px">${j.online ? '现在连着' + (j.failN ? '（刚才有 ' + j.failN + ' 次没回应）' : '') : '现在没连上'} · 播放器 ${esc(j.ip || '?')}${j.lastOkAt ? ' · 上次回应 ' + tm(j.lastOkAt) : ''}</p>
+    ${APP && j.bgOk === false ? '<div class="job" style="border-color:rgba(255,217,138,.5)"><b>系统会在后台关掉群星音乐</b><p class="hint" style="margin:4px 0 8px">没允许「后台运行 / 不优化电池」时，App 放到后台一会儿就被系统暂停或关掉，回来要重新连播放器，看起来就是“又没连上”。</p><button class="btn sm pri" id="bgask">允许后台运行</button></div>' : ''}
+    <div class="list" style="max-height:40vh;overflow:auto">${L.length ? L.map(e => `<div class="row"><span class="i">${(K[e.kind] || ['·'])[0]}</span><div class="t"><b>${(K[e.kind] || ['', e.kind])[1]} · ${tm(e.t)}</b><span>${esc(e.msg)}${e.ms ? ' · ' + (e.ms / 1000).toFixed(1) + ' 秒' : ''}</span></div></div>`).join('') : '<p class="hint" style="padding:12px">最近没有断过</p>'}</div>
+    <p class="hint" style="margin-top:10px">常见原因：播放器息屏或闲着时 Wi-Fi 会省电，回应要等十几秒甚至不回，看起来就像断了；亮一下播放器屏幕通常马上恢复。想少断：在播放器的设置里把自动息屏 / 自动关机的时间调长，用的时候让它亮着屏。只没回应一次不算断开；断开后 App 会放慢询问，不去狂敲睡着的播放器。</p>
+    <button class="it" data-x="1" style="color:var(--mut)" onclick="closeSheet()">关闭</button>`;
+  $('#sheet').classList.add('on');
+  if ($('#bgask')) $('#bgask').onclick = () => api('conn/bg', {}).then(() => toast('在弹出的系统窗口里点「允许」')).catch(e => toast(e.message));
+};
+
+/* ---------- 收藏：点一下就收藏；收藏单存在播放器上，手机 / 平板 / 电脑共用；可以一键写成播放器上的歌单「我的收藏」 ---------- */
+let FAVU = new Set(), FV = null;
+function favUrls() { api('fav/urls').then(r => { FAVU = new Set(r.urls || []); }).catch(() => {}); }
+setTimeout(favUrls, 2500); setInterval(favUrls, 90e3);
+function favToggle(x) {
+  return api('fav/toggle', x ? { item: x } : {}).then(r => {
+    toast(r.on ? '♥ 已收藏（共 ' + r.n + ' 首）' : '已取消收藏'); const u = x ? x.url : S && S.cur && S.cur.url;
+    if (u) r.on ? FAVU.add(u) : FAVU.delete(u);
+    if (!x || (S && S.cur && x.url === S.cur.url)) { ['#favbtn', '#npfav'].forEach(id => { const b = $(id); b.classList.toggle('on', r.on); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }); if (S) S.fav = r.on; }
+    if (curTab === 'fav') favHome(); return r;
+  }).catch(e => toast(e.message));
+}
+$('#favbtn').onclick = e => { e.stopPropagation(); if (!S || !S.cur) return toast('现在没有在放的歌'); favToggle(); };
+$('#npfav').onclick = e => { e.stopPropagation(); favToggle(); };
+async function favHome(sync) {
+  const V = $('#fvview'); if (!FV) V.innerHTML = '<p class="hint">读取中…</p>';
+  try { FV = await api(sync ? 'fav/sync' : 'fav', sync ? {} : undefined); } catch (e) { V.innerHTML = `<p class="hint" style="color:var(--bad)">${esc(e.message)}</p>`; return; }
+  const L = FV.items || [], P = L.filter(x => x.item).map(x => x.item), ago = FV.syncAt ? Math.round((Date.now() - FV.syncAt) / 60000) : -1;
+  FAVU = new Set(P.map(x => x.url));
+  V.innerHTML = `<div class="rcsum">♥ 我的收藏 · ${L.length} 首<br><small style="color:var(--mut)">${FV.err ? esc(FV.err) : ago < 0 ? '还没和播放器同步' : '和播放器同步过 · ' + (ago < 1 ? '刚刚' : ago + ' 分钟前')} · 收藏单存在播放器上，手机、平板、电脑看到的是同一份</small></div>
+    <div class="bar2"><button class="btn sm pri" id="fvp" ${P.length ? '' : 'disabled'}>▶ 全部播放</button><button class="btn sm" id="fvq" ${P.length ? '' : 'disabled'}>＋ 加到队列</button><button class="btn sm" id="fvx" ${P.length ? '' : 'disabled'}>⇪ 导入到播放器</button><button class="btn sm" id="fvs">↻ 同步</button></div>
+    <div class="list">${L.length ? L.map((x, i) => { const it = x.item; return `<div class="row ${it && nowUrl === it.url ? 'playing' : ''}" data-i="${i}" style="${it ? '' : 'opacity:.5'}"><span class="i">${i + 1}</span><div class="t"><b>${esc(it ? T(it) : x.t)}</b><span>${esc([x.a || (it && artistOf(it)), x.al].filter(Boolean).join(' · '))}${it ? '' : ' · 曲库里暂时没对上'}</span></div><span class="r">${it ? fmt(it.dur) : ''}</span><button class="fv" data-f="1" aria-label="取消收藏">♥</button>${it ? '<button class="m" data-m="1" aria-label="更多">⋯</button>' : ''}</div>`; }).join('') : '<p class="hint" style="padding:14px">还没有收藏。听到喜欢的歌，点底部播放栏或播放页上的 ♡ 就收藏了；曲库、搜索里点歌曲右边的 ⋯ 也能收藏。</p>'}</div>
+    <p class="hint" style="margin-top:10px">「导入到播放器」会把收藏写成播放器上的歌单「${esc(FV.pl || '我的收藏')}」，在 CA1000T 上也能直接点；以后收藏变了再点一次就更新。</p>`;
+  const on = (id, f) => { const b = $('#' + id); if (b) b.onclick = f; };
+  on('fvp', () => playList(P, 0));
+  on('fvq', () => api('qadd', { items: P }).then(r => toast('加了 ' + r.added + ' 首')).catch(e => toast(e.message)));
+  on('fvx', () => { toast('正在写到播放器…'); api('fav/export', {}).then(r => { toast(`已写成播放器歌单「${r.name}」：${r.added} 首` + (r.miss ? `，${r.miss} 首曲库里没对上` : '') + (r.pushed === false ? '。' + (r.err || '') : '')); plLoaded = false; }).catch(e => toast(e.message)); });
+  on('fvs', () => favHome(true));
+  V.querySelectorAll('.row[data-i]').forEach(r => r.onclick = e => { const x = L[+r.dataset.i];
+    if (e.target.dataset.f) { e.stopPropagation(); return favToggle(x.item || { title: x.t, artist: x.a, url: '' }); }
+    if (!x.item) return toast('这首在曲库里暂时没对上，放不了');
+    if (e.target.dataset.m) { e.stopPropagation(); return songMenu(x.item, P); }
+    playList(P, P.indexOf(x.item)); });
+}
+
+/* ---------- 为你推荐：根据你现在的想法 + 最近听的歌，从你自己的曲库里挑（都能直接在播放器上放）；填了 AI 密钥会更懂你，没填用规则挑 ---------- */
+let RC = null, RCL = null, RCbusy = false;
+try { RC = JSON.parse(localStorage.getItem('sm_rec') || 'null'); } catch (e) {}
+const RC_CHIPS = ['换换口味，来点最近没怎么听的', '安静一点，适合学习 / 写作业', '燃一点，提提神', '古风', '纯音乐', '和我最近单曲循环的那几首类似的', '睡前听的', '英文歌'];
+const nk = t => String(t || '').toLowerCase().replace(/[（(\[【][^）)\]】]*[）)\]】]/g, '').replace(/\.(flac|mp3|m4a|wav|dsf|dff|ape|ogg|aac)$/i, '').replace(/^\s*\d{1,3}\s*[.\-_、 ]\s*/, '').replace(/[\s'’"“”·・.,，。!！?？\-_~&/:：]+/g, '');
+async function recHome() {
+  const V = $('#rcview');
+  V.innerHTML = `<p class="hint" style="margin:0 2px 8px">说说你现在想听什么（心情、场景、风格、想听谁都行），我结合你最近听的歌，从你自己的曲库里挑一组。</p>
+    <div class="rcin"><textarea id="rcq" placeholder="比如：今天有点累，想听温柔一点的；或者：最近那几首年轮听腻了，换个风格">${esc((RC && RC.q) || '')}</textarea></div>
+    <div class="seg" id="rcchips">${RC_CHIPS.map(c => `<button class="btn sm">${esc(c)}</button>`).join('')}</div>
+    <div class="bar2"><button class="btn pri" id="rcgo">✦ 帮我推荐</button><button class="btn" id="rcgo2">不说了，直接按最近听的推</button></div>
+    <div id="rcout"></div>`;
+  V.querySelectorAll('#rcchips button').forEach(b => b.onclick = () => { const t = $('#rcq'); t.value = t.value.trim() ? t.value.trim() + '；' + b.textContent : b.textContent; });
+  $('#rcgo').onclick = () => recRun($('#rcq').value.trim());
+  $('#rcgo2').onclick = () => { $('#rcq').value = ''; recRun(''); };
+  if (RC && RC.items) recDraw();
+}
+async function recRun(q) {
+  if (RCbusy) return; RCbusy = true; const O = $('#rcout');
+  O.innerHTML = '<p class="hint">看看你最近在听什么…</p>';
+  try {
+    if (!RCL) RCL = (await api('songs')).items;
+    const [h7, h30, cfg] = await Promise.all([api('stats/heat?range=7').catch(() => null), api('stats/heat?range=30').catch(() => null), aiCfg()]);
+    const L = RCL.filter(x => x.url), recent = (h30 && h30.songs) || [], week = (h7 && h7.songs) || [], arts = (h30 && h30.artists) || [];
+    const aMs = {}, totA = arts.reduce((t, x) => t + x.ms, 0) || 1; arts.forEach(x => { aMs[nk(x.a)] = x.ms / totA; });
+    const wk = {}; week.forEach(x => { wk[nk(x.t)] = x.ms; }); const mo = {}; recent.forEach(x => { mo[nk(x.t)] = x.ms; });
+    const dirOf = x => String(x.path || '').split('/').slice(0, -1).join('/'), favDirs = {};
+    L.forEach(x => { const k = nk(x.title); if (mo[k]) favDirs[dirOf(x)] = (favDirs[dirOf(x)] || 0) + mo[k]; });
+    const dmx = Math.max(1, ...Object.values(favDirs)), toks = q.toLowerCase().split(/[\s，,。；;、]+/).map(nk).filter(t => t.length >= 2);
+    const fresh = /换|腻|没听|新|不一样|别的/.test(q), loop = /循环|类似|一样|同类/.test(q);
+    const sc = L.map(x => { const k = nk(x.title), a = String(x.artist || ''), why = []; let v = Math.random() * 8;
+      const af = Math.max(0, ...a.split(/\s*[&,，、/]\s*/).map(y => aMs[nk(y)] || 0)); if (af) { v += 40 * Math.min(1, af * 4) * (fresh ? .4 : 1); why.push(`你最近常听 ${a}`); }
+      const fd = favDirs[dirOf(x)]; if (fd) { v += 18 * fd / dmx; }
+      if (wk[k]) { v -= fresh ? 60 : loop ? -10 : 25; } else if (mo[k]) { v -= fresh ? 30 : 5; } else if (fresh) { v += 12; why.push('最近没怎么听'); }
+      const hay = nk([x.title, a, x.album, x.path].join(' ')); let hit = 0; toks.forEach(t => { if (hay.includes(t)) hit++; }); if (hit) { v += 30 * hit; why.push('和你说的「' + q.slice(0, 12) + '」对得上'); }
+      return { x, v, why }; }).sort((p, r) => r.v - p.v);
+    const seen = new Set(), dedup = sc.filter(o => { const k = nk(o.x.title) + '|' + nk(o.x.artist); if (seen.has(k)) return false; seen.add(k); return true; });
+    let items, summary = '', outside = [];
+    if (cfg && cfg.hasKey) {
+      O.innerHTML = '<p class="hint">正在根据你的想法挑歌…（AI，一般 10～30 秒）</p>';
+      const pool = dedup.slice(0, 170).concat(dedup.slice(170).sort(() => Math.random() - .5).slice(0, 50));
+      const line = (o, i) => `${i}|${o.x.title}|${(o.x.artist || '').replace(/<unknown>/i, '')}|${o.x.album || ''}|${dirOf(o.x).split('/').slice(-1)[0] || ''}`;
+      const ctx = `我现在想听：${q || '（没说，按我最近的口味来，可以带一点新鲜感）'}\n${cfg.me ? '我的近况：' + cfg.me + '\n' : ''}`
+        + `最近 7 天听得最多：${week.slice(0, 10).map(x => x.t + (x.a ? '（' + x.a + '）' : '') + ' ' + x.plays + '次').join('、') || '无'}\n`
+        + `最近 30 天常听的歌手：${arts.slice(0, 10).map(x => x.a).join('、') || '无'}\n`
+        + `现在是 ${new Date().getHours()} 点。\n\n我的曲库（候选，编号|歌名|歌手|专辑|文件夹）：\n` + pool.map(line).join('\n');
+      const sys = '你是懂音乐的朋友，帮我从我自己的曲库里挑歌。只能从候选编号里选。挑 15 到 22 首，按适合连着听的顺序排（开头抓人、中间起伏、结尾收住）；别全是同一个歌手，最近 7 天听烂的歌少放（除非我说想听类似的）。每首写一句很短的理由（15 字以内，口语，说清为什么适合我现在，不要套话）。另外可以推荐最多 5 首我曲库里没有、但我大概率会喜欢的歌（写歌名和歌手）。只回 JSON：{"summary":"一句话说这组歌的感觉（30 字以内）","picks":[{"i":编号,"why":"理由"}],"outside":[{"t":"歌名","a":"歌手","why":"理由"}]}';
+      const r = await api('ai/chat', { json: true, messages: [{ role: 'system', content: sys }, { role: 'user', content: ctx }] });
+      let j = {}; try { j = JSON.parse(String(r.text).replace(/^```(json)?|```$/g, '')); } catch (e) {}
+      items = (j.picks || []).map(p => pool[+p.i] ? { x: pool[+p.i].x, why: String(p.why || '') } : null).filter(Boolean);
+      summary = j.summary || ''; outside = (j.outside || []).slice(0, 5);
+      if (!items.length) throw new Error('AI 没给出能用的结果，换个说法再试一次');
+    } else {
+      // 没有 AI：规则挑，同一个歌手最多 3 首
+      const per = {}; items = [];
+      for (const o of dedup) { const a = nk(o.x.artist) || '?'; if ((per[a] = (per[a] || 0) + 1) > 3) continue; items.push({ x: o.x, why: o.why[0] || (Math.random() < .5 ? '换换口味' : '你曲库里的') }); if (items.length >= 20) break; }
+      summary = q ? `按「${q.slice(0, 20)}」和你最近听的挑的` : '按你最近 30 天的口味挑的';
+    }
+    RC = { q, at: Date.now(), ai: !!(cfg && cfg.hasKey), summary, outside, items: items.map(o => ({ why: o.why, x: o.x })) };
+    try { localStorage.setItem('sm_rec', JSON.stringify(RC)); } catch (e) {}
+    recDraw();
+  } catch (e) { O.innerHTML = `<p class="hint" style="color:var(--bad)">${esc(e.message)}</p>`; }
+  RCbusy = false;
+}
+function recDraw() {
+  const O = $('#rcout'); if (!O || !RC) return; const L = RC.items.map(o => o.x);
+  O.innerHTML = `<div class="rcsum">✦ ${esc(RC.summary || '给你挑的')}<br><small style="color:var(--mut)">${L.length} 首 · ${new Date(RC.at).toLocaleString()}${RC.ai ? '' : ' · 填了 AI 密钥（设置 → AI 解读）会挑得更懂你'}</small></div>
+    <div class="bar2"><button class="btn sm pri" id="rcp">▶ 全部播放</button><button class="btn sm" id="rcqa">＋ 加到队列</button><button class="btn sm" id="rcpl">♫ 存成歌单</button><button class="btn sm" id="rcre">↻ 换一批</button></div>
+    <div class="list">${RC.items.map((o, i) => { const x = o.x; return `<div class="row ${nowUrl === x.url ? 'playing' : ''}" data-i="${i}"><span class="i">${i + 1}</span><div class="t"><b>${esc(T(x))}</b><span>${esc([artistOf(x), x.albumS || x.album].filter(Boolean).join(' · '))}</span>${o.why ? `<span class="why">${esc(o.why)}</span>` : ''}</div><span class="r">${fmt(x.dur)}</span><button class="m" data-m="1" aria-label="更多">⋯</button></div>`; }).join('')}</div>
+    ${RC.outside && RC.outside.length ? `<h3 style="margin:14px 4px 6px">曲库里没有、可能会喜欢</h3><div class="list">${RC.outside.map(o => `<div class="row"><span class="i">♪</span><div class="t"><b>${esc(o.t || '')}</b><span>${esc(o.a || '')}</span>${o.why ? `<span class="why">${esc(o.why)}</span>` : ''}</div></div>`).join('')}</div><p class="hint">想要的话用「导入新歌」传到播放器。</p>` : ''}`;
+  $('#rcp').onclick = () => playList(L, 0);
+  $('#rcqa').onclick = () => api('qadd', { items: L }).then(r => toast('加了 ' + r.added + ' 首')).catch(e => toast(e.message));
+  $('#rcpl').onclick = () => pickPlaylist(L);
+  $('#rcre').onclick = () => recRun(RC.q || '');
+  O.querySelectorAll('.row[data-i]').forEach(r => r.onclick = e => { const x = L[+r.dataset.i]; if (e.target.dataset.m) { e.stopPropagation(); return songMenu(x, L); } playList(L, +r.dataset.i); });
+}
+
+/* ---------- 听歌统计：每天听了多久的小方块（像 GitHub 的出勤图）、一天里什么时候听、歌和歌手排行榜 ---------- */
+let stRange = '365', stRk = 'songs', STJ = null;
+const hm = ms => { const m = Math.round(ms / 6e4); return m < 60 ? m + ' 分钟' : (m / 60).toFixed(m < 600 ? 1 : 0) + ' 小时'; };
+async function statsHome() {
+  const V = $('#stview'); if (!STJ) V.innerHTML = '<p class="hint">读取中…</p>';
+  try { STJ = await api('stats/heat?range=' + stRange); } catch (e) { V.innerHTML = `<p class="hint" style="color:var(--bad)">${esc(e.message)}</p>`; return; }
+  const j = STJ, D = j.days || [], mx = Math.max(1, ...D.map(d => d.ms)), lv = ms => !ms ? 0 : ms < 10 * 6e4 ? 1 : ms < Math.max(30 * 6e4, mx * .3) ? 2 : ms < mx * .7 ? 3 : 4;
+  // 连续听歌天数（今天还没听不算断）
+  let streak = 0, best = 0, run = 0; for (const d of D) { run = d.ms > 60e3 ? run + 1 : 0; best = Math.max(best, run); }
+  for (let i = D.length - 1; i >= 0; i--) { if (D[i].ms > 60e3) streak++; else if (i < D.length - 1) break; }
+  // 方块：一列一周（周一在上），最近 53 周
+  const first = new Date(D[0].day + 'T00:00'), pad = (first.getDay() + 6) % 7, cells = Array(pad).fill(null).concat(D), cols = [];
+  for (let i = 0; i < cells.length; i += 7) cols.push(cells.slice(i, i + 7));
+  const today = D[D.length - 1].day; let lastMo = -1;
+  const grid = cols.map(c => { const f = c.find(Boolean), mo = f ? new Date(f.day + 'T00:00').getMonth() : -1, lab = f && mo !== lastMo && new Date(f.day + 'T00:00').getDate() <= 7 ? (lastMo = mo, (mo + 1) + '月') : '';
+    return `<div class="col"><span class="mo">${lab}</span>${Array.from({ length: 7 }, (_, r) => { const d = c[r]; return d ? `<i class="c l${lv(d.ms)}${d.day === today ? ' today' : ''}" data-d="${d.day}" data-ms="${d.ms}" data-p="${d.plays}"></i>` : '<i class="c fut"></i>'; }).join('')}</div>`; }).join('');
+  const H = j.hours || [], hmx = Math.max(1, ...H), S = j.sum || {}, RN = { 7: '最近 7 天', 30: '最近 30 天', 365: '最近一年', all: '全部' }[stRange];
+  const L = stRk === 'songs' ? (j.songs || []) : (j.artists || []), lmx = Math.max(1, ...L.map(x => x.ms));
+  V.innerHTML = `<div class="seg" id="strg">${[['7', '7 天'], ['30', '30 天'], ['365', '一年'], ['all', '全部']].map(([k, t]) => `<button class="btn sm ${k === stRange ? 'on' : ''}" data-r="${k}">${t}</button>`).join('')}</div>
+    <div class="sts"><div><b>${hm(S.ms || 0)}</b><small>${RN}听了</small></div><div><b>${S.plays || 0}</b><small>次播放 · ${S.songs || 0} 首歌</small></div><div><b>${S.activeDays || 0} 天</b><small>有听歌的日子</small></div><div><b>${streak} 天</b><small>连续在听 · 最长 ${best} 天</small></div></div>
+    <div class="job" style="padding:12px 12px 8px"><div class="nm"><b>每天听歌</b><small id="hmtip" style="float:right;color:var(--mut)">点方块看那天</small></div>
+      <div class="hm" id="hmbox"><div class="wd"><span></span><span>一</span><span></span><span>三</span><span></span><span>五</span><span></span><span>日</span></div>${grid}</div>
+      <div class="hmleg">少 <i class="c" style="background:rgba(255,255,255,.06)"></i><i class="c l1" style="background:#3b2a7a"></i><i class="c" style="background:#5b3bd6"></i><i class="c" style="background:#8a62ff"></i><i class="c" style="background:#c9a7ff"></i> 多</div></div>
+    <div class="job" style="padding:12px"><div class="nm"><b>一天里什么时候听</b>${H.some(Boolean) ? '' : '<small style="float:right;color:var(--mut)">从现在开始记</small>'}</div>
+      <div class="hrs" style="margin-top:10px">${H.map((v, i) => `<i title="${i} 点：${hm(v)}" style="height:${Math.max(2, 100 * v / hmx)}%"></i>`).join('')}</div><div class="hrl"><span>0 点</span><span>6</span><span>12</span><span>18</span><span>23</span></div></div>
+    <div class="seg" id="strk" style="margin-top:12px"><button class="btn sm ${stRk === 'songs' ? 'on' : ''}" data-k="songs">听得最多的歌</button><button class="btn sm ${stRk === 'artists' ? 'on' : ''}" data-k="artists">听得最多的歌手</button></div>
+    <div class="list">${L.length ? L.slice(0, 30).map((x, i) => `<div class="rk" data-i="${i}"><i class="bg" style="width:${100 * x.ms / lmx}%"></i><span class="n ${i < 3 ? 'g' : ''}">${i + 1}</span><div class="t"><b>${esc(stRk === 'songs' ? x.t : x.a)}</b><span>${stRk === 'songs' ? esc(x.a || '') : x.songs + ' 首歌'}</span></div><div class="r"><b>${hm(x.ms)}</b><br>${x.plays} 次</div></div>`).join('') : '<p class="hint" style="padding:12px">这段时间还没有听歌记录</p>'}</div>
+    <p class="hint" style="margin-top:10px">${j.hub ? '合并了电脑上群星记的和这台设备自己记的。' : APP ? '电脑上的群星连不上时（比如地铁上），这台设备自己记；连上群星后两边合起来看。' : ''}一首歌听够一半（最多 30 秒）算一次播放；每天从早上 4 点算起。</p>`;
+  V.querySelectorAll('#strg button').forEach(b => b.onclick = () => { stRange = b.dataset.r; statsHome(); });
+  V.querySelectorAll('#strk button').forEach(b => b.onclick = () => { stRk = b.dataset.k; statsHome(); });
+  V.querySelectorAll('#hmbox .c[data-d]').forEach(c => c.onclick = () => { const d = new Date(c.dataset.d + 'T00:00'); $('#hmtip').textContent = `${d.getMonth() + 1}月${d.getDate()}日 周${'日一二三四五六'[d.getDay()]}：${+c.dataset.ms ? hm(+c.dataset.ms) + '，' + c.dataset.p + ' 次' : '没听'}`; });
+  V.querySelectorAll('.rk').forEach(r => r.onclick = () => { if (stRk !== 'songs') return; const x = L[+r.dataset.i]; nav('lib'); $('#lq').value = x.t; $('#lq').oninput(); });
+  const hb = $('#hmbox'); if (hb) hb.scrollLeft = hb.scrollWidth;   // 默认看最近的
+}
+
+/* ---------- 播放器存储：还剩多少空间（要播放器上的「播放器助手」）、音乐占多少、按格式 / 文件夹分 ---------- */
+async function spaceHome(refresh) {
+  const V = $('#mview');
+  V.innerHTML = '<p class="hint">' + (refresh ? '重新读一遍曲库，稍等…' : '读取中…') + '</p>';
+  let j; try { j = await api('space' + (refresh ? '?refresh=1' : '')); } catch (e) { V.innerHTML = `<p class="hint" style="color:var(--bad)">${esc(e.message)}</p>`; return; }
+  const bar = (used, total, mus) => { const u = total ? Math.min(100, 100 * used / total) : 0, m = total && mus ? Math.min(u, 100 * mus / total) : 0;
+    return `<div style="height:10px;border-radius:5px;background:var(--line);overflow:hidden;display:flex;margin:8px 0 6px"><i style="width:${m}%;background:var(--acc)"></i><i style="width:${u - m}%;background:var(--mut);opacity:.55"></i></div>`; };
+  SPJ = j; sideSpaceDraw(); const C = caps(); let h = '';
+  for (const v of spVols(j)) { const free = Math.max(0, v.total - v.used);
+    h += `<div class="job"><div class="nm"><b>${v.name}</b><span style="float:right">${free < v.total * 0.05 ? '<span style="color:var(--bad)">快满了</span> · ' : ''}剩 <b>${fsz(free)}</b></span></div>${stBar(v)}
+      <small>共 ${fsz(v.total)} · 音乐 ${fsz(v.music)}（${v.n} 首）${v.exact ? ' · 其他 ' + fsz(Math.max(0, v.used - v.music)) : ''}</small></div>`; }
+  if (!(j.helper && j.volumes)) h += `<div class="lsr" style="margin-top:6px"><span style="width:110px;color:var(--mut);font-size:13px;align-self:center">播放器容量 GB</span><input id="capin" type="number" step="0.01" value="${C.in}"><span style="width:96px;color:var(--mut);font-size:13px;align-self:center;text-align:right">存储卡 GB</span><input id="capsd" type="number" step="0.01" value="${C.sd}"></div>
+    <p class="hint" style="margin:4px 0 0">容量照播放器「设置 → 存储」里显示的填；“剩”= 容量 − 曲库里音乐的大小，别的文件没算，所以是个大概。</p>`;
+  const F = (j.formats || []).sort((a, b) => b.bytes - a.bytes), D = (j.dirs || []).sort((a, b) => b.bytes - a.bytes).slice(0, 12), all = F.reduce((t, x) => t + x.bytes, 0) || 1;
+  const FN = { flac: 'FLAC', dsf: 'DSD', wav: 'WAV', mp3: 'MP3', m4a: 'M4A', ape: 'APE', aiff: 'AIFF', aif: 'AIFF', ogg: 'OGG', wma: 'WMA' };
+  const rows = L => L.map(x => `<div class="row"><div class="t"><b>${esc(x.label)}</b><span>${x.n} 首</span></div><span class="r" style="min-width:110px;text-align:right">${fsz(x.bytes)} <small style="color:var(--mut)">${Math.round(100 * x.bytes / all)}%</small></span></div>`).join('');
+  if (F.length) h += `<h3 style="margin:14px 4px 6px">按格式</h3><div class="list">${rows(F.map(x => ({ label: FN[x.fmt] || x.fmt.toUpperCase(), n: x.n, bytes: x.bytes })))}</div>`;
+  if (D.length) h += `<h3 style="margin:14px 4px 6px">占得最多的文件夹</h3><div class="list">${rows(D.map(x => ({ label: x.dir, n: x.n, bytes: x.bytes })))}</div>`;
+  h += `<p class="hint" style="margin-top:10px">${j.indexTs ? '曲库索引更新于 ' + new Date(j.indexTs).toLocaleString() + '。' : ''}只算播放器曲库里的歌（音乐文件），封面、歌单这些小文件不算。</p><div class="bar2"><button class="btn" onclick="rsStart()">↻ 让播放器更新曲库</button><button class="btn" id="spre">刷新</button><button class="btn" id="spre2">重新读一遍曲库再算</button></div>`;
+  V.innerHTML = h; $('#spre').onclick = () => spaceHome();
+  const capSave = () => { try { localStorage.setItem('sm_cap', JSON.stringify({ in: +$('#capin').value, sd: +$('#capsd').value })); } catch (e) {} spaceHome(); };
+  if ($('#capin')) { $('#capin').onchange = capSave; $('#capsd').onchange = capSave; } $('#spre2').onclick = () => spaceHome(true);
+}
+async function dupHome() {
+  const V = $('#mview');
+  V.innerHTML = `<div class="job"><div class="nm"><b>重复歌曲</b></div>
+    <p class="hint" style="margin:6px 0 8px">找播放器 /Music 里重复的歌。<b>完全一样</b>（大小精确到字节、时长一样）的默认勾上多出来的那份；<b>同一首歌的不同文件</b>（比如一个 flac 一个 m4a、不同专辑里的同一首）只列出来，你自己决定。留哪份按：无损优先、音质高的优先、已经整理好的位置优先。删掉的歌在歌单里会换成留下的那份。</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="dpgo">查找重复</button><button class="btn" id="dpgo2">先重新读一遍曲库</button><button class="btn" onclick="rsStart()">↻ 让播放器更新曲库</button></div></div><div id="libjob"></div><div id="dpout"></div>`;
+  $('#dpgo').onclick = () => dupFind(false); $('#dpgo2').onclick = () => dupFind(true);
+  try { const j = await api('lib/job', {}); if (j.job && j.job.state === 'run') libPoll(() => dupFind(false)); else if (j.job && j.job.kind === 'dupdel') libJobDraw(j.job); } catch (e) {}
+  if (dupRes) dupDraw();
+}
+async function dupFind(refresh) {
+  $('#dpout').innerHTML = '<p class="hint" style="padding:10px">正在比对…' + (refresh ? '（重新读曲库要一两分钟）' : '') + '</p>';
+  try { dupRes = await api('lib/dups', { refresh }); dupDraw(); } catch (e) { $('#dpout').innerHTML = `<p class="hint" style="color:var(--bad);padding:10px">${esc(e.message)}</p>`; }
+}
+function dupDraw() {
+  const R = dupRes, el = $('#dpout'); if (!R || !el) return;
+  const del = [], G = R.groups; let free = 0;
+  G.forEach(g => { const k = g.items.find(x => x.keep); g.items.forEach(x => { if (x.del && !x.keep) { del.push({ path: x.ftp, keep: k ? k.ftp : '' }); free += x.size; } }); });
+  const q = x => [x.fmt.toUpperCase(), x.bits ? x.bits + 'bit' : '', x.sr ? (x.sr / 1000) + 'kHz' : '', fsz(x.size), fmt(x.dur)].filter(Boolean).join(' · ');
+  el.innerHTML = `<div class="job"><div class="nm"><b>${G.length ? '找到 ' + G.length + ' 组' : '没有重复的歌'}</b><span class="hint">共 ${R.songs} 首</span></div>${G.length ? `<p class="hint" style="margin:4px 0 0">完全一样的多出来 ${R.exactN} 份，能腾出 ${fsz(R.free)}</p>` : ''}</div>
+    ${G.map((g, gi) => `<div class="job"><div class="nm"><b>${esc(g.title)}<span class="hint" style="font-weight:400"> — ${esc(g.artist || '没有歌手')}</span></b><span class="pill" style="${g.exact ? '' : 'opacity:.75'}">${g.exact ? '完全一样' : '同一首歌，不同文件'}</span></div>
+      ${g.items.map((x, i) => `<div class="act dpr" data-g="${gi}" data-i="${i}"><input type="checkbox" class="ck dpck" ${x.del && !x.keep ? 'checked' : ''} ${x.keep ? 'disabled' : ''}><div style="flex:1;min-width:0"><b style="font-weight:400;font-size:13px">${x.keep ? '<span style="color:var(--ok)">留 · </span>' : x.del ? '<span style="color:var(--bad)">删 · </span>' : ''}${esc(q(x))}</b><small style="word-break:break-all">${esc(libShort(x.ftp))}${x.album ? ' · 专辑：' + esc(x.album) : ''}</small></div>${x.keep ? '' : '<button class="btn sm dpkeep">留这份</button>'}</div>`).join('')}</div>`).join('')}
+    ${G.length ? `<div class="fmbar"><div class="info">勾上的是要删的；每组至少留一份</div><button class="btn pri" id="dpdel" ${del.length ? '' : 'disabled'} style="${del.length ? 'background:var(--bad);border-color:var(--bad);color:#2b0710' : ''}">删除勾上的 ${del.length} 份（腾出 ${fsz(free)}）</button></div>` : ''}`;
+  el.querySelectorAll('.dpr').forEach(r => {
+    const g = G[+r.dataset.g], x = g.items[+r.dataset.i];
+    r.querySelector('.dpck').onchange = e => { x.del = e.target.checked; dupDraw(); };
+    const kb = r.querySelector('.dpkeep'); if (kb) kb.onclick = () => { g.items.forEach(y => { if (y.keep) { y.keep = false; y.del = y.size === x.size && Math.round(y.dur) === Math.round(x.dur); } }); x.keep = true; x.del = false; dupDraw(); };
+  });
+  if ($('#dpdel')) $('#dpdel').onclick = () => sheet(`从播放器上删掉 ${del.length} 份重复的歌？`, [['删除', () => api('lib/dupdel', { items: del }).then(() => { dupRes = null; $('#dpout').innerHTML = ''; libPoll(() => dupFind(false)); }).catch(e => toast(e.message)), '删了找不回来；歌单里会换成留下的那份']]);
+}
+
 async function flacHome() {
   const V = $('#mview'); let j;
   try { j = await api('flac/job'); } catch (e) { V.innerHTML = `<div class="job"><div class="nm"><b>转成 flac</b></div><p class="hint" style="color:var(--bad)">${esc(e.message)}</p></div>`; return; }
@@ -1243,28 +2187,37 @@ async function inBadge() {
   let n = 0, j = null;
   try { j = await api('inbox'); const c = j.counts || {}; n = (c.pw || 0) + (c.err || 0) + (j.pendingN || 0) + (j.cfg && (j.cfg.auto || j.cfg.mode) ? 0 : (c.new || 0)); } catch (e) {}   // 只数要你动手的
   document.querySelectorAll('.inbadge').forEach(b => { b.textContent = n ? (n > 99 ? '99+' : n) : ''; b.style.display = n ? '' : 'none'; });
-  // 先问我：App 开着时，有新下载就在这里弹一下（通知那边也会弹）
-  const P = j && j.pending || [], key = P.map(x => x.path).join('|');
-  if (P.length && key !== askShown && !(curPage === 'inbox') && !$('#sheet').classList.contains('on')) {
-    askShown = key;
-    const names = P.slice(0, 5).map(x => '· ' + x.name.replace(/\.[a-z0-9]{2,5}$/i, '') + (x.zip ? '（压缩包）' : '')).join('\n');
-    sheet('下载好了 ' + (j.pendingN || P.length) + ' 首新歌，传到播放器吗？', [
-      ['✦ 传到播放器', () => api('inbox/approve', {}).then(() => toast('好，开始传：补好信息再传，m4a 会先转成 flac')).catch(e => toast(e.message)), names + ((j.pendingN || 0) > 5 ? '\n…' : '')],
-      ['先不传', () => api('inbox/decline', {}).then(() => toast('这几首先不传，「导入新歌」里还能找到')).catch(e => toast(e.message))],
-      ['去「导入新歌」看看', () => nav('inbox')]]);
-  }
+  const q = j && j.queueN != null ? j.queueN : null;   // 正在导入的数量（蓝色）：变了就跳一下
+  if (q != null) document.querySelectorAll('.inq').forEach(el => { const old = +el.dataset.n || 0; el.dataset.n = q; el.textContent = q > 999 ? '999+' : q; el.style.display = q ? 'inline-flex' : 'none'; if (q > old && old) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 360 }); });
+  // 新下载不弹窗、不跳页：状态栏里那条静默通知会写着几首等你确认，「导入」上的红点也会亮
 }
 inBadge(); setInterval(inBadge, 20e3);
 try { const p0 = QS.get('p') || localStorage.getItem('sm_page'); nav(PAGES[p0] && !['set', 'more'].includes(p0) ? p0 : 'lyrics'); } catch (e) { nav('lyrics'); }
+
+/* ---------- 离线歌词：在家有网时把全部歌词下到手机上，地铁上没网也能看 ---------- */
+let offT = 0;
+async function offLyr(cmd) {
+  const box = $('#offlyr'); if (!box) return;
+  let j; try { j = await api('lyrics/offline', cmd || {}); } catch (e) { box.innerHTML = `<p class="hint" style="color:var(--bad)">${esc(e.message)}</p>`; return; }
+  const J = j.job, run = J && J.state === 'run', pct = J && J.total ? Math.round(100 * J.done / J.total) : 0;
+  box.innerHTML = `<h3 style="margin-top:12px">离线歌词</h3><p class="hint" style="margin:2px 0 8px">放过的歌，歌词会自动存到手机上；没网（比如地铁上连手机热点）时直接用存好的。想一次存全，在家有网时点下面的按钮。现在存了 <b>${j.saved}</b> 首${j.songs ? '，曲库一共 ' + j.songs + ' 首' : ''}。</p>`
+    + (J ? `<div class="job"><div>${run ? '正在下载：' + esc(J.cur || '') : J.state === 'done' ? '下载完了' : J.state === 'stop' ? '停下了' : esc(J.err || '出错了')}</div><div style="height:4px;background:var(--line);border-radius:2px;margin:6px 0"><i style="display:block;height:100%;width:${pct}%;background:var(--acc);border-radius:2px"></i></div><small>${J.done}/${J.total} · 新下到 ${J.got} 首 · 本来就有 ${J.had} 首 · 网上没有 ${J.none} 首</small></div>` : '')
+    + `<div class="bar2">${run ? '<button class="btn" id="offstop">停下</button>' : `<button class="btn pri" id="offgo">${J && J.state !== 'done' ? '接着下载' : '下载全部歌词'}</button>`}</div>`;
+  if ($('#offgo')) $('#offgo').onclick = () => offLyr({ start: true });
+  if ($('#offstop')) $('#offstop').onclick = () => offLyr({ stop: true });
+  clearTimeout(offT); if (run || (cmd && cmd.start)) offT = setTimeout(() => { if ($('#offlyr') && $('#sheet').classList.contains('on')) offLyr(); }, 1500);
+}
 
 /* ---------- 设置 ---------- */
 $('#gear').onclick = async () => {
   try { const j = await api('settings'); SET = j.settings; VOCAB = j.vocab; } catch (e) {}
   const row = (k, t, d) => `<label class="sw"><span>${t}<small>${d}</small></span><input type="checkbox" data-k="${k}" ${SET[k] ? 'checked' : ''}></label>`;
   const TH = [['star', '星空'], ['dark', '极简深色'], ['light', '浅色']], th0 = document.documentElement.dataset.theme || 'star';
-  $('#sheetbox').innerHTML = '<h3>设置</h3><div class="sw"><span>主题<small>只改这台设备的样子</small></span><div class="seg" style="margin:0" id="thsel">' + TH.map(([k, t]) => `<button class="btn sm ${k === th0 ? 'on' : ''}" data-th="${k}">${t}</button>`).join('') + '</div></div>'
+  const LG = [['zh', '中文'], ['en', 'English'], ['ja', '日本語']], lg0 = window.LANG || 'zh';
+  $('#sheetbox').innerHTML = '<h3>设置</h3><div class="sw"><span>主题<small>只改这台设备的样子</small></span><div class="seg" style="margin:0" id="thsel">' + TH.map(([k, t]) => `<button class="btn sm ${k === th0 ? 'on' : ''}" data-th="${k}">${t}</button>`).join('') + '</div></div>'+ '<div class="sw"><span>语言 · Language · 言語<small>界面文字 / UI text / 表示言語</small></span><div class="seg" style="margin:0" id="lgsel" data-notr="1">' + LG.map(([k, t]) => `<button class="btn sm ${k === lg0 ? 'on' : ''}" data-lg="${k}">${t}</button>`).join('') + '</div></div>'
     + row('wordTap', '歌词里点英文单词查释义', VOCAB ? '能加进群星「单词复习」（和欧路生词一起复习）' : '查释义用有道；生词先存在本机') 
     + row('showTrans', '显示歌词翻译', '网易云有翻译的歌（多是外文歌）在原句下面显示中文')
+    + (APP ? '<div id="offlyr"></div>' : '')
     + row('asr', '找不到歌词时自动听写', '两个歌词站都没有、又不是纯音乐的歌，用电脑上的离线语音识别听一遍，生成带时间的歌词（可能不准，可以「换歌词」）')
     + row('autoFlac', '播放器上的 m4a 自动转成 flac', 'CA1000T 放不了 m4a：每 15 分钟看一次新歌文件夹，有 m4a 就' + (APP ? '在这台设备上' : '用电脑上的 ffmpeg ') + '无损转成 flac，转好再删 m4a。' + (APP ? '（从这里导入的 m4a 上传前就会先转好）' : ''))
     + row('npFollow', '播放页歌词跟着滚动', '关掉后可以随意上下看整首歌词；开着时手动滑动会先停 6 秒再跟上')
@@ -1272,6 +2225,7 @@ $('#gear').onclick = async () => {
     + row('autoLists', '自动歌单写到播放器', '「最近常听」「很久没听」每天更新一次，CA1000T 上也能直接点')
     + (APP ? '<div id="appcfg"></div>' : '')
     + '<div id="statbox"></div><button class="it" data-x="1" style="color:var(--mut)" onclick="closeSheet()">关闭</button>';
+  if (APP) offLyr();
   // AI 解读：DeepSeek 密钥、我的近况
   api('ai/config').then(c => {
     AIC = c;
@@ -1295,6 +2249,7 @@ $('#gear').onclick = async () => {
       + '<p class="hint">填了群星地址：歌词里加的生词进群星「单词复习」，这里也能看听歌统计。</p><div class="bar2"><button class="btn pri" id="cfgsave">保存连接设置</button></div>';
     $('#cfgsave').onclick = () => { const b = {}; $('#appcfg').querySelectorAll('input[data-c]').forEach(i => b[i.dataset.c] = i.value.trim()); api('config', b).then(() => { toast('已保存，正在重新连接播放器'); api('settings').then(j => { SET = j.settings; VOCAB = j.vocab; }); }).catch(e => toast(e.message)); };
   }).catch(() => {});
+  $('#lgsel').querySelectorAll('button').forEach(b => b.onclick = () => { try { localStorage.setItem('sm_lang', b.dataset.lg); } catch (e) {} location.reload(); });
   $('#thsel').querySelectorAll('button').forEach(b => b.onclick = () => { document.documentElement.dataset.theme = b.dataset.th; try { localStorage.setItem('sm_theme', b.dataset.th); } catch (e) {} $('#thsel').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = b.dataset.th === 'light' ? '#f4f2ee' : b.dataset.th === 'dark' ? '#111016' : '#0b0a14'; });
   $('#sheetbox').querySelectorAll('input[data-k]').forEach(i => i.onchange = () => api('settings', { [i.dataset.k]: i.checked }).then(j => { SET = j.settings; if (LJ) drawLyrics(LJ); toast('已保存'); }).catch(e => toast(e.message)));
   $('#sheet').classList.add('on');
@@ -1313,12 +2268,12 @@ function scrollLyr(force) {
 
 
 /* ---------- 播放页：点歌词进入，四种样式随时切换（记在这台设备上） ---------- */
-let NP = { on: false, style: 'A', key: '', idx: -2, tint: '', bg: '', lj: null };
-try { NP.style = localStorage.getItem('sm_np_style') || 'A'; } catch (e) {}
+let NP = { on: false, lyr: false, style: 'D', key: '', idx: -2, tint: '', bg: '', lj: null };
+try { NP.style = localStorage.getItem('sm_np_style') || 'D'; if (!localStorage.getItem('sm_np_d1')) { NP.style = 'D'; localStorage.setItem('sm_np_style', 'D'); localStorage.setItem('sm_np_d1', '1'); } } catch (e) { NP.style = 'D'; }
 const ARM = '<svg class="arm" viewBox="0 0 120 200" aria-hidden="true"><circle cx="22" cy="14" r="12" fill="#d8d3ea"/><circle cx="22" cy="14" r="5" fill="#8b84a8"/><path d="M22 14 L36 150 L58 186" fill="none" stroke="#d8d3ea" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="48" y="176" width="22" height="18" rx="3" fill="#bfb8d8" transform="rotate(-30 59 185)"/></svg>';
 $('#npx').innerHTML = SV('<path d="M6 9l6 6 6-6"/>'); $('#npprev').innerHTML = IC.prev; $('#npnext').innerHTML = IC.next;
-function npOpen() { if (!S || !S.cur) return; NP.on = true; $('#npo').classList.add('on'); NP.key = ''; npDraw(); }
-function npClose() { NP.on = false; $('#npo').classList.remove('on'); }
+function npOpen() { if (!S || !S.cur) return; NP.on = true; NP.lyr = false; $('#npo').classList.add('on'); NP.key = ''; npDraw(); }
+function npClose() { NP.on = false; $('#npo').classList.remove('on'); document.body.classList.remove('npsky'); }
 $('#npx').onclick = npClose;
 $('#npprev').onclick = () => $('#prev').click(); $('#npnext').onclick = () => $('#next').click(); $('#nppp').onclick = () => $('#pp').click();
 $('#nppg').onclick = e => { if (!S || !S.dur) return; const r = $('#nppg').getBoundingClientRect(); seek(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * S.dur); };
@@ -1329,14 +2284,15 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && NP.on) npC
 // 封面主色 → 背景色调
 function npTint(u) {
   if (!u || NP.tint === u) return; NP.tint = u;
-  const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 12; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 12, 12); const d = x.getImageData(0, 0, 12, 12).data; let r = 0, g = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; } $('#npo').style.setProperty('--tint', `rgb(${r / n | 0},${g / n | 0},${b / n | 0})`); NP.bg = `rgb(${(r / n) * .18 | 0},${(g / n) * .18 | 0},${(b / n) * .22 | 0})`; if (NP.style !== 'C') $('#npo').style.background = NP.bg; } catch (e) {} };
+  const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 12; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 12, 12); const d = x.getImageData(0, 0, 12, 12).data; let r = 0, g = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; } $('#npo').style.setProperty('--tint', `rgb(${r / n | 0},${g / n | 0},${b / n | 0})`); NP.bg = `rgb(${(r / n) * .18 | 0},${(g / n) * .18 | 0},${(b / n) * .22 | 0})`; if (NP.style === 'B') $('#npo').style.background = NP.bg; } catch (e) {} };
   im.src = u;
 }
 function npDraw() {
   if (!NP.on || !S || !S.cur) return;
   const c = S.cur, u = c.art ? art(c.art) : '', cv = u ? `style="background-image:url('${u.replace(/'/g, '%27')}')"` : '';
   const key = NP.style + '|' + c.url; if (NP.key === key) return; NP.key = key; NP.idx = -2;
-  const o = $('#npo'); o.className = 'npo on s' + NP.style + (S.state === 'PLAYING' ? '' : ' paused'); o.style.background = NP.style !== 'C' && NP.tint === u ? NP.bg : '';
+  const o = $('#npo'); o.className = 'npo on s' + NP.style + (S.state === 'PLAYING' ? '' : ' paused') + (NP.lyr ? ' lyr' : ''); o.style.background = NP.style === 'B' && NP.tint === u ? NP.bg : '';
+  document.body.classList.toggle('npsky', NP.style === 'A' || NP.style === 'D');   // 黑胶、星空：背景用 App 的动态星空
   $('#npsty').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === NP.style));
   $('#npbg').style.backgroundImage = u ? `url('${u.replace(/'/g, '%27')}')` : 'none';
   const t = esc(T(c)), a = esc(artistOf(c) || ''), al = esc(T2Sc(c.album || ''));
@@ -1357,8 +2313,22 @@ function npDraw() {
   const touch = () => { NP.userAt = Date.now(); npBackBtn(); };
   box.addEventListener('wheel', touch, { passive: true }); box.addEventListener('touchmove', e => { e.stopPropagation(); touch(); }, { passive: true });
   box.addEventListener('touchstart', e => e.stopPropagation(), { passive: true }); box.addEventListener('touchend', e => e.stopPropagation(), { passive: true });
-  box.onclick = e => { const p0 = e.target.closest('p[data-i]'); if (p0 && synced && lines[+p0.dataset.i]) seek(lines[+p0.dataset.i].t); };   // 点一句跳到那里
+  // 唱片 / 星空页：点歌词 → 整页歌词。整页歌词：点某一句 → 跳到那句；点旁边空白处 → 回到星空 / 唱片
+  box.onclick = e => { e.stopPropagation(); const p0 = e.target.closest('p[data-i]');
+    if (!NP.lyr) return npLyr(true);
+    if (!p0) return npLyr(false);
+    if (synced && lines[+p0.dataset.i]) seek(lines[+p0.dataset.i].t); };
+  $('#npst').onclick = e => { if (NP.lyr && !e.target.closest('p[data-i]')) npLyr(false); };
+  // 歌词区的大小随时可能变（切星空 / 整页歌词、转屏、星空球动画）：一变就按「现在看得见的这块」重新留白、把当前这句放回中间
+  if (NP.ro) NP.ro.disconnect();
+  if (window.ResizeObserver) { NP.ro = new ResizeObserver(() => { npPad(); if (Date.now() - (NP.userAt || 0) > 6000) npCenter(); }); NP.ro.observe(box); }
   npTint(u); npTick(true);
+}
+function npLyr(on) {
+  NP.lyr = on; $('#npo').classList.toggle('lyr', on); NP.userAt = 0;
+  const t0 = performance.now(), box = $('#npl');
+  (function follow(t) { npPad(); npCenter(); if (t - t0 < 700) requestAnimationFrame(follow); })(t0);
+  setTimeout(() => { npPad(); npCenter(); }, 720);
 }
 const npFollow = () => SET.npFollow !== false;
 function npBackBtn() { const b = $('#npback'); if (b) b.classList.toggle('on', NP.on && lines.length > 0 && synced && (!npFollow() || Date.now() - (NP.userAt || 0) < 6000)); }
@@ -1370,10 +2340,20 @@ function npBuild() {
   const TM = SET.showTrans && LJ && LJ.trans ? transMap(T2Sc(LJ.trans)) : null;
   box.innerHTML = lines.map((l, i) => { const tr = TM && l.t >= 0 && TM.get(l.t.toFixed(2)); return `<p data-i="${i}">${esc(l.txt) || '♪'}${tr && tr !== l.txt ? '<span class="tr">' + esc(tr) + '</span>' : ''}</p>`; }).join('');
 }
+// 歌词上下留白：用滚动内容里的两块空白（不改盒子本身的大小——以前直接改 padding，盒子会越撑越高，挤到进度条下面，当前这句也看不见）
+// 歌词区是 position:relative，所以 p.offsetTop 是相对歌词区本身（以前相对整个播放页，“中间”算成了整屏的中间，正好在星空球后面）
+function npCenter() { const box = $('#npl'), p = box && box.querySelector('p.c'); if (!p) return; box.scrollTop = p.offsetTop + p.offsetHeight / 2 - box.clientHeight * .42; }
+function npPad() {
+  const box = $('#npl'); if (!box) return; box.style.paddingTop = box.style.paddingBottom = '0px';
+  let a = box.firstElementChild, b = box.lastElementChild;
+  if (!a || !a.classList.contains('nsp')) { a = document.createElement('div'); a.className = 'nsp'; box.insertBefore(a, box.firstChild); }
+  if (!b || !b.classList.contains('nsp') || b === a) { b = document.createElement('div'); b.className = 'nsp'; box.appendChild(b); }
+  const h = box.clientHeight || 300; a.style.height = Math.round(h * .42) + 'px'; b.style.height = Math.round(h * .55) + 'px';
+}
 function npScroll(force) {
-  const box = $('#npl'), p = box && box.querySelector('p.c'); if (!p) return;
+  const box = $('#npl'), p = box && box.querySelector('p.c'); if (!p) return; npPad();
   if (!force && (!npFollow() || Date.now() - (NP.userAt || 0) < 6000)) return;
-  box.scrollTo({ top: p.offsetTop - box.clientHeight * (NP.style === 'B' ? 0.55 : 0.35), behavior: force === 'jump' ? 'auto' : 'smooth' });
+  box.scrollTo({ top: p.offsetTop + p.offsetHeight / 2 - box.clientHeight * (NP.style === 'B' ? 0.5 : 0.42), behavior: force === 'jump' ? 'auto' : 'smooth' });   // offsetTop 相对歌词区（.lines 是 position:relative）
 }
 function npTick(force) {
   if (!NP.on || !S) return;
@@ -1405,7 +2385,8 @@ $('#lyr').addEventListener('click', e => { if (!e.target.closest('p[data-i]') &&
 const now = () => S ? Math.min(S.dur || 1e9, base + (S.state === 'PLAYING' ? (Date.now() - baseAt) / 1000 : 0)) : 0;
 function show(s) {
   S = s; base = s.rel; baseAt = Date.now(); try { drawExtras(s); } catch (e) {}
-  $('#conn').innerHTML = `<span class="dot ${s.online ? 'on' : ''}"></span>${s.online ? 'CA1000T' : 'CA1000T 没连上'}`;
+  { const on = !!(s.cur && s.fav); $('#favbtn').classList.toggle('on', on); $('#npfav').classList.toggle('on', on); }
+  $('#conn').innerHTML = `<span class="dot ${s.online ? (s.failN ? 'warn' : 'on') : ''}"></span>${s.online ? 'CA1000T' + (s.failN ? ' · 回应慢' : '') : s.connecting ? '连接中…' : 'CA1000T 没连上'}`;
   { const ic = s.state === 'PLAYING' ? IC.pause : IC.play; if ($('#pp').dataset.s !== s.state) { $('#pp').dataset.s = s.state; $('#pp').innerHTML = ic; } }
   if (s.cur) {
     $('#tt').textContent = s.cur.title; $('#ta').textContent = [artistOf(s.cur), s.cur.sr ? (s.cur.sr / 1000) + 'kHz' + (s.cur.bits ? '/' + s.cur.bits + 'bit' : '') : ''].filter(Boolean).join(' · ');
@@ -1473,7 +2454,7 @@ document.addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && 
   const rs = () => { W = c.width = innerWidth * devicePixelRatio; H = c.height = innerHeight * devicePixelRatio; stars = Array.from({ length: Math.round(W * H / 9000) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + .2, p: Math.random() * 6.3, s: .4 + Math.random() * 1.6, h: Math.random() < .15 ? 45 : Math.random() < .5 ? 260 : 210 })); };
   rs(); addEventListener('resize', rs);
   const draw = t => {
-    const th = document.documentElement.dataset.theme; if ((th && th !== 'star') || document.hidden) return setTimeout(() => requestAnimationFrame(draw), 500);   // 别的主题不画星空，省电
+    const th = document.documentElement.dataset.theme; if ((th && th !== 'star' && !document.body.classList.contains('npsky')) || document.hidden) return setTimeout(() => requestAnimationFrame(draw), 500);   // 别的主题不画星空，省电
     const bg = g.createRadialGradient(W * .78, H * .12, 0, W * .78, H * .12, Math.max(W, H) * .8);
     bg.addColorStop(0, '#2a1b5e'); bg.addColorStop(.35, '#120d33'); bg.addColorStop(1, '#05040d'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
     const nb = g.createRadialGradient(W * .15, H * .85, 0, W * .15, H * .85, Math.max(W, H) * .55); nb.addColorStop(0, 'rgba(60,130,255,.18)'); nb.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = nb; g.fillRect(0, 0, W, H);
@@ -1485,6 +2466,7 @@ document.addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && 
   requestAnimationFrame(draw);
 })();
 
+libSearchInit();
 open('0', 'CA1000T', false);
 poll(); setInterval(poll, 2000); setInterval(tickUi, 250);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });   // 切回来马上同步一次

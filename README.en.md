@@ -20,6 +20,7 @@ The interface is in Simplified Chinese.
 ## Features
 
 - **Library**: browse by the player's own categories: folders, artists, albums, all songs, playlists.
+- **Search**: the box at the top of the library searches title, artist, album and folder/file name (or just one of them), or finds songs by a line of lyrics (looked up via NetEase lyric search, then matched to songs in your library; lyrics are not stored). Simplified/Traditional, case and punctuation are ignored.
 - **Playback control**:
   - Play, pause, seek, previous / next.
   - Volume and mute. The phone's volume keys control the player's volume.
@@ -31,7 +32,7 @@ The interface is in Simplified Chinese.
   - While a song plays, synced lyrics are searched on LRCLIB and NetEase Cloud Music at the same time. The best match by title, artist and duration is picked and converted to Simplified Chinese (Japanese is left as is).
   - Foreign-language songs show a Chinese translation when one exists.
   - If the match is wrong, tap "换歌词" (change lyrics) to search and pick another version. Your choice is remembered. You can also hide lyrics for a song.
-  - Lyric text is never stored locally; only "which version this song uses" is saved.
+  - The Android app saves found lyrics on the device, so they still show with no internet (e.g. on the subway via the phone's hotspot); Settings can download lyrics for the whole library ahead of time. The desktop version stores only "which version this song uses".
   - For songs with no lyrics anywhere that aren't instrumental, the computer can **transcribe lyrics offline**: it separates the vocals, then runs SenseVoice speech recognition to make timed lyrics, marked "auto-transcribed (may be inaccurate)". No audio is uploaded; results are only cached on the computer. Needs sherpa-onnx and models (SenseVoice, silero VAD, spleeter 2-stems). The Android app borrows the computer for this when a hub address is set.
 - **Tap English words** (can be turned off in settings):
   - Tap an English word in the lyrics to see its meaning.

@@ -155,6 +155,14 @@ class MusicCore {
     const total = +tag(x, 'TotalMatches') || 0;
     return { id, start, total, items: this.parseDidl(didl) };
   }
+  // 没存 DIDL 的歌（搜索、推荐、统计里的）：现拼一份，播放器不收空的元数据
+  didlOf(s) {
+    if (s.didl && s.didl.includes('<item')) return s.didl;
+    const x = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const d = +s.dur || 0, dur = d > 0 ? `${Math.floor(d / 3600)}:${String(Math.floor(d % 3600 / 60)).padStart(2, '0')}:${String(Math.floor(d % 60)).padStart(2, '0')}` : '';
+    const a = String(s.artist || '').replace(/<unknown>/i, '');
+    return `<item id="${x(s.id || 0)}" parentID="1" restricted="1"><dc:title>${x(s.title)}</dc:title><upnp:class>object.item.audioItem.musicTrack</upnp:class>${a ? `<upnp:artist>${x(a)}</upnp:artist>` : ''}${s.album ? `<upnp:album>${x(s.album)}</upnp:album>` : ''}${/^http/.test(s.art || '') ? `<upnp:albumArtURI>${x(s.art)}</upnp:albumArtURI>` : ''}<res protocolInfo="${x(s.proto || 'http-get:*:audio/*:*')}"${s.size ? ` size="${s.size}"` : ''}${dur ? ` duration="${dur}"` : ''}${s.sr ? ` sampleFrequency="${s.sr}"` : ''}${s.bits ? ` bitsPerSample="${s.bits}"` : ''}>${x(s.url)}</res></item>`;
+  }
   parseDidl(didl) {
     const items = [];
     for (const m of String(didl || '').matchAll(/<(container|item)\s([^>]*)>([\s\S]*?)<\/\1>/g)) {
@@ -173,7 +181,7 @@ class MusicCore {
 
   /* ---------- 播放 ---------- */
   meta(s) {
-    return `<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" xmlns:dc="http://purl.org/dc/elements/1.1/">${s.didl}</DIDL-Lite>`;
+    return `<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" xmlns:dc="http://purl.org/dc/elements/1.1/">${this.didlOf(s)}</DIDL-Lite>`;
   }
   async startSong(i) {
     const s = this.queue[i]; if (!s) throw new Error('队列里没有这首');
@@ -427,7 +435,7 @@ class MusicCore {
     if (!this.dms) { try { this.dms = mk(JSON.parse(fs.readFileSync(f, 'utf8'))); } catch (e) {} }
     const build = () => this.dmsBuilding || (this.dmsBuilding = (async () => {
       const songs = []; let st = 0, total = 1;
-      while (st < total) { const j = await this.browse('1', st, 200); total = j.total; songs.push(...j.items.filter(x => x.kind === 'song')); st += 200; if (!j.items.length) break; }
+      while (st < total) { const j = await this.browse('1', st, 200); total = j.total; this.dmsProg = [st, total]; songs.push(...j.items.filter(x => x.kind === 'song')); st += 200; if (!j.items.length) break; }
       const j = { ts: Date.now(), songs }; try { fs.writeFileSync(f, JSON.stringify(j)); } catch (e) {}
       return (this.dms = mk(j));
     })().finally(() => { this.dmsBuilding = null; }));
@@ -750,6 +758,17 @@ class MusicCore {
     if (p === 'pl/delete') return this.plDelete(body.name);
     if (p === 'pl/rename') return this.plRename(body.from, body.to);
     if (p === 'pl/play') { const g = await this.plGet(body.name); const items = g.entries.filter(e => e.item).map(e => e.item); return this.play({ items, index: Math.max(0, items.indexOf((g.entries[+body.i || 0] || {}).item)) }); }
+    if (p === 'space') {   // 播放器存储：可用空间要靠播放器上的「播放器助手」（FTP 查不到）；音乐占多少从曲库索引里算
+      const o = { helper: false, player: this.playerName };
+      if (this.ip) { try { const r = await req('http://' + this.ip + ':8791/space', { timeout: 1000 }); if (r.status === 200) { const h = JSON.parse(r.body.toString('utf8')); Object.assign(o, { helper: true, volumes: h.volumes, helperVer: h.ver }); } else o.helperErr = '助手回了 ' + r.status; } catch (e) { o.helperErr = '播放器上没开「播放器助手」'; } } else o.helperErr = '还没找到播放器';
+      let pidx = null; try { pidx = await this.pathIndex(u.searchParams.has('refresh')); } catch (e) {}
+      const pre = this.pre() + '/', fmt = {}, dirs = {}, mu = { internal: { n: 0, bytes: 0 }, sd: { n: 0, bytes: 0 } };
+      if (pidx) for (const [p0, x] of pidx.byPath) { const pth = pidx.byUrl.get(x.url) || p0, sz = +x.size || 0, inn = pth.startsWith(pre); const m = inn ? mu.internal : mu.sd; m.n++; m.bytes += sz;
+        let f = (pth.match(/\.([^./]+)$/) || [, '?'])[1].toLowerCase(); if (f === 'dff') f = 'dsf'; (fmt[f] = fmt[f] || { fmt: f, n: 0, bytes: 0 }).n++; fmt[f].bytes += sz;
+        const seg = (inn ? pth.slice(pre.length) : pth.split('/').slice(3).join('/')).split('/'); const d = (inn ? '' : '存储卡/') + (seg.length > 2 && seg[0] === 'Music' ? seg[0] + '/' + seg[1] : seg.length > 1 ? seg[0] : '（根目录）');
+        (dirs[d] = dirs[d] || { dir: d, n: 0, bytes: 0 }).n++; dirs[d].bytes += sz; }
+      return Object.assign(o, { music: mu, formats: Object.values(fmt), dirs: Object.values(dirs), indexTs: pidx && pidx.ts });
+    }
     if (p === 'reindex') { const a = await this.dmsAll(true); const c = await this.pathIndex(true); let n = 0; try { n = (await this.ftpIndex(true)).files.length; } catch (e) {} return { dms: a.songs.length, paths: c.n, files: n }; }
     if (p === 'queue') return { pos: this.pos, items: this.queue.map(x => ({ title: T2S(x.title), artist: T2S(x.artist), dur: x.dur })) };
     if (p === 'jump') return this.startSong(+body.i || 0);
@@ -783,5 +802,7 @@ class MusicCore {
 }
 require('./extras')(MusicCore, T2S);
 require('./meta')(MusicCore, T2S);
+require('./lib')(MusicCore, T2S);
+require('./fav')(MusicCore, T2S);     // 收藏：存在播放器上，各台设备共用     // 曲库整理：重复歌曲、按歌手 / 专辑整理（和安卓版 Lib.java 一样）
 require('./inbox')(MusicCore, T2S);    // 导入文件夹：新歌先补信息再传到播放器     // 歌曲信息补全、专辑缺歌检查   // 多来源歌词、单词点查、听歌统计、自动歌单、设置
 module.exports = { MusicCore, T2S };

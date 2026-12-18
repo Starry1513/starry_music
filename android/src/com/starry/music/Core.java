@@ -45,7 +45,7 @@ public class Core {
 
     final Context ctx; final SharedPreferences prefs; final File dir;
     public Listener listener;
-    public Meta meta; public Inbox inbox; public CaFlac caflac;
+    public Stats stats; public Fav fav; public Meta meta; public Inbox inbox; public CaFlac caflac; public Fm fm; public Lib lib; public Upgrade upgrade;
     final ExecutorService bg = Executors.newCachedThreadPool();
     final ScheduledExecutorService tick = Executors.newScheduledThreadPool(2);
     final Semaphore ftpSem = new Semaphore(2);
@@ -71,14 +71,15 @@ public class Core {
         new File(dir, "playlists/_history").mkdirs();
         loadQueue();
         try { JSONObject p = new JSONObject(read(new File(dir, "player.json"))); ip = p.optString("ip", null); playerName = p.optString("name", ""); JSONObject c2 = p.optJSONObject("ctl"); if (c2 != null) for (String k : keys(c2)) ctl.put(k, c2.getString(k)); } catch (Exception ignored) {}
-        meta = new Meta(this); inbox = new Inbox(this, meta); caflac = new CaFlac(this);
+        connLoad(); connEvt("start", "App 启动" + (connLog.isEmpty() ? "" : "（如果你没手动关过，就是系统在后台把它关了）"), 0);
+        meta = new Meta(this); stats = new Stats(this); fav = new Fav(this); inbox = new Inbox(this, meta); caflac = new CaFlac(this); fm = new Fm(this); lib = new Lib(this, meta); upgrade = new Upgrade(this, meta, lib);
         bg.execute(new Runnable() { public void run() {
             for (int k = 0; k < 4; k++) { discover(); if (ctl.containsKey("cd") && ctl.containsKey("avt")) break; try { Thread.sleep(3000 + k * 2000); } catch (InterruptedException e) { return; } }
         } });
         tick.scheduleWithFixedDelay(new Runnable() { public void run() { try { watch(); } catch (Throwable ignored) {} } }, 2, 2, TimeUnit.SECONDS);
         tick.scheduleWithFixedDelay(new Runnable() { public void run() { try { sleepTick(); } catch (Throwable ignored) {} } }, 1, 1, TimeUnit.SECONDS);
         tick.scheduleWithFixedDelay(new Runnable() { public void run() { try { discover(); } catch (Throwable ignored) {} } }, 10, 10, TimeUnit.MINUTES);
-        tick.scheduleWithFixedDelay(new Runnable() { public void run() { try { plSyncDirty(); } catch (Throwable ignored) {} } }, 60, 60, TimeUnit.SECONDS);
+        tick.scheduleWithFixedDelay(new Runnable() { public void run() { try { plSyncDirty(); } catch (Throwable ignored) {} try { fav.tick(); } catch (Throwable ignored) {} } }, 60, 60, TimeUnit.SECONDS);
     }
     public void shutdown() { try { inbox.close(); } catch (Exception ignored) {} tick.shutdownNow(); bg.shutdownNow(); }
 
@@ -125,6 +126,9 @@ public class Core {
         String wantName = cfg("name", ""), wantIp = cfg("ip", "");
         Upnp.Dev r = null, sv = null;
         for (Upnp.Dev d : devs) if (d.type.equals("r") && d.svcs.containsKey("avt") && (wantName.isEmpty() || (d.name != null && d.name.contains(wantName))) && (wantIp.isEmpty() || wantIp.equals(d.ip))) { r = d; break; }
+        // 设置里填的 IP 是家里 Wi-Fi 的；换到手机热点（地铁上）播放器的 IP 会变：对不上就按名字 / 第一个播放器来
+        if (r == null && !wantIp.isEmpty()) for (Upnp.Dev d : devs) if (d.type.equals("r") && d.svcs.containsKey("avt") && (wantName.isEmpty() || (d.name != null && d.name.contains(wantName)))) { r = d; break; }
+        if (r == null && !wantName.isEmpty()) for (Upnp.Dev d : devs) if (d.type.equals("r") && d.svcs.containsKey("avt") && d.model != null && d.model.toUpperCase().contains("CA1000")) { r = d; break; }
         if (r != null) { ip = r.ip; playerName = r.name; ctl.put("avt", r.svcs.get("avt")); if (r.svcs.containsKey("rc")) ctl.put("rc", r.svcs.get("rc")); if (r.svcs.containsKey("cm")) ctl.put("cm", r.svcs.get("cm")); }
         for (Upnp.Dev d : devs) if (d.type.equals("s") && d.svcs.containsKey("cd") && d.ip.equals(ip)) { sv = d; break; }
         if (sv != null) ctl.put("cd", sv.svcs.get("cd"));
@@ -137,9 +141,51 @@ public class Core {
         } catch (Exception ignored) {}
         return o;
     }
-    String rUrl(String k) throws IOException { String u = ctl.get(k); if (u == null) { discover(); u = ctl.get(k); } if (u == null) throw new IOException("还没找到播放器：确认播放器开着 DLNA（A&K 叫 AK Connect）、亮着屏，和手机在同一个 Wi-Fi"); return u; }
-    String av(String action, String[]... a) throws IOException { return Upnp.soap(rUrl("avt"), Upnp.AV, action, plus(new String[][]{{"InstanceID", "0"}}, a), 8000); }
-    String rc(String action, String[]... a) throws IOException { return Upnp.soap(rUrl("rc"), Upnp.RC, action, plus(new String[][]{{"InstanceID", "0"}, {"Channel", "Master"}}, a), 8000); }
+    String rUrl(String k) throws IOException { String u = ctl.get(k); if (u == null) { discover(); u = ctl.get(k); } if (u == null) throw new IOException("还没找到播放器：确认播放器开着 DLNA（A&K 叫 AK Connect）、亮着屏，和手机在同一个 Wi-Fi（没网的地方可以让播放器连手机开的热点）"); return u; }
+    /** 播放器存储：可用空间要靠播放器上装的「群星音乐·播放器助手」（FTP 没有查剩余空间的命令）；音乐占多少从曲库索引里算 */
+    JSONObject space(boolean refresh) throws Exception {
+        JSONObject o = new JSONObject(); String hip = ip;
+        if (hip != null) {
+            try { Util.Resp r = Util.http("GET", "http://" + hip + ":8791/space", null, null, 1000); if (r.code == 200) { JSONObject h = new JSONObject(new String(r.body, Util.UTF8)); o.put("helper", true).put("volumes", h.optJSONArray("volumes")).put("helperVer", h.optString("ver")); } else o.put("helper", false).put("helperErr", "助手回了 " + r.code); }
+            catch (Exception e) { o.put("helper", false).put("helperErr", "播放器上没开「播放器助手」"); }
+        } else o.put("helper", false).put("helperErr", "还没找到播放器");
+        try { pathIndex(refresh); } catch (Exception ignored) {}
+        long inB = 0, sdB = 0; int inN = 0, sdN = 0; Map<String, long[]> fmt = new HashMap<String, long[]>(), dirs = new HashMap<String, long[]>(); String pre = pre() + "/";
+        if (pidx != null) for (JSONObject x : pidx.values()) {
+            String p = x.optString("_path"); long sz = x.optLong("size"); boolean in = p.startsWith(pre);
+            if (in) { inB += sz; inN++; } else { sdB += sz; sdN++; }
+            int dot = p.lastIndexOf('.'); String f = dot < 0 ? "?" : p.substring(dot + 1).toLowerCase(java.util.Locale.ROOT); if (f.equals("dff")) f = "dsf";
+            long[] a = fmt.get(f); if (a == null) fmt.put(f, a = new long[2]); a[0]++; a[1] += sz;
+            String rest = in ? p.substring(pre.length()) : (p.split("/", 4).length > 3 ? p.split("/", 4)[3] : ""); String[] seg = rest.split("/");
+            String d = (in ? "" : "存储卡/") + (seg.length > 2 && seg[0].equals("Music") ? seg[0] + "/" + seg[1] : seg.length > 1 ? seg[0] : "（根目录）");
+            long[] b = dirs.get(d); if (b == null) dirs.put(d, b = new long[2]); b[0]++; b[1] += sz;
+        }
+        JSONArray fa = new JSONArray(); for (Map.Entry<String, long[]> e : fmt.entrySet()) fa.put(new JSONObject().put("fmt", e.getKey()).put("n", e.getValue()[0]).put("bytes", e.getValue()[1]));
+        JSONArray da = new JSONArray(); for (Map.Entry<String, long[]> e : dirs.entrySet()) da.put(new JSONObject().put("dir", e.getKey()).put("n", e.getValue()[0]).put("bytes", e.getValue()[1]));
+        o.put("music", new JSONObject().put("internal", new JSONObject().put("n", inN).put("bytes", inB)).put("sd", new JSONObject().put("n", sdN).put("bytes", sdB)));
+        return o.put("formats", fa).put("dirs", da).put("indexTs", pidxTs).put("player", playerName);
+    }
+    /** 曲库里存的歌曲地址带着当时播放器的 IP（家里 Wi-Fi）；连手机热点时播放器换了 IP：发给播放器前换成它现在的地址 */
+    String here(String u) {
+        if (u == null || ip == null || ip.isEmpty()) return u;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(https?://)([0-9.]+)(:\\d+/.*)$").matcher(u);
+        return m.find() && !m.group(2).equals(ip) ? m.group(1) + ip + m.group(3) : u;
+    }
+    String hereAll(String t) { return ip == null || ip.isEmpty() || t == null ? t : t.replaceAll("http://(?!" + ip.replace(".", "\\.") + ":)[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}:", "http://" + ip + ":"); }
+    /** 播放器的旧地址连不上了（比如从家里 Wi-Fi 换到手机热点）：马上重新找一次，找到了就用新地址再试一次 */
+    volatile long lastRedisc;
+    String soapRetry(String k, String st, String action, String[][] args, int to) throws IOException {
+        String u = rUrl(k);
+        try { return Upnp.soap(u, st, action, args, to); }
+        catch (IOException e) {
+            if (!(e instanceof java.net.ConnectException || e instanceof java.net.SocketTimeoutException || e instanceof java.net.NoRouteToHostException) || System.currentTimeMillis() - lastRedisc < 20000) throw e;
+            lastRedisc = System.currentTimeMillis(); discover(); String u2 = ctl.get(k);
+            if (u2 == null || u2.equals(u)) throw new IOException("连不上播放器：确认它和手机在同一个 Wi-Fi，或者连着手机的热点");
+            return Upnp.soap(u2, st, action, args, to);
+        }
+    }
+    String av(String action, String[]... a) throws IOException { return soapRetry("avt", Upnp.AV, action, plus(new String[][]{{"InstanceID", "0"}}, a), 8000); }
+    String rc(String action, String[]... a) throws IOException { return soapRetry("rc", Upnp.RC, action, plus(new String[][]{{"InstanceID", "0"}, {"Channel", "Master"}}, a), 8000); }
     static String[][] plus(String[][] a, String[][] b) { String[][] o = new String[a.length + b.length][]; System.arraycopy(a, 0, o, 0, a.length); System.arraycopy(b, 0, o, a.length, b.length); return o; }
 
     /* ---------- 曲库 ---------- */
@@ -149,7 +195,7 @@ public class Core {
         String u = ctl.get("cd");
         if (u == null) { discover(); u = ctl.get("cd"); }
         if (u == null) throw new IOException("还没找到播放器的曲库服务：确认播放器亮着屏、开着 AK Connect，和手机在同一个 Wi-Fi，过几秒再点一次");
-        String x = Upnp.soap(u, Upnp.CD, "Browse", new String[][]{{"ObjectID", id}, {"BrowseFlag", "BrowseDirectChildren"}, {"Filter", "*"}, {"StartingIndex", "" + start}, {"RequestedCount", "" + count}, {"SortCriteria", ""}}, 15000);
+        String x = soapRetry("cd", Upnp.CD, "Browse", new String[][]{{"ObjectID", id}, {"BrowseFlag", "BrowseDirectChildren"}, {"Filter", "*"}, {"StartingIndex", "" + start}, {"RequestedCount", "" + count}, {"SortCriteria", ""}}, 15000);
         String didl = Util.tag(x, "Result");
         JSONArray items = new JSONArray(); Matcher m = ITEM.matcher(didl);
         while (m.find()) {
@@ -178,7 +224,23 @@ public class Core {
     }
 
     /* ---------- 播放 ---------- */
-    static String meta(JSONObject s) { return "<DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\">" + s.optString("didl") + "</DIDL-Lite>"; }
+    static String meta(JSONObject s) { return "<DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\">" + didlOf(s) + "</DIDL-Lite>"; }
+    /** 歌曲索引（搜索、推荐、统计、队列里的歌）为了省地方没存 DIDL：现拼一份。播放器不收空的元数据（报 CurrentURIMetaData can not be null or malformed） */
+    static String didlOf(JSONObject s) {
+        String d = s.optString("didl"); if (d.contains("<item")) return d;
+        double du = s.optDouble("dur", 0); String dur = du > 0 ? String.format(java.util.Locale.ROOT, "%d:%02d:%02d", (int) du / 3600, (int) du % 3600 / 60, (int) du % 60) : "";
+        String proto = s.optString("proto"); if (proto.isEmpty()) proto = "http-get:*:audio/*:*";
+        StringBuilder b = new StringBuilder("<item id=\"").append(Util.esc(s.optString("id", "0"))).append("\" parentID=\"1\" restricted=\"1\"><dc:title>").append(Util.esc(s.optString("title"))).append("</dc:title><upnp:class>object.item.audioItem.musicTrack</upnp:class>");
+        String a = s.optString("artist").replaceAll("(?i)<unknown>", ""); if (!a.isEmpty()) b.append("<upnp:artist>").append(Util.esc(a)).append("</upnp:artist>");
+        if (!s.optString("album").isEmpty()) b.append("<upnp:album>").append(Util.esc(s.optString("album"))).append("</upnp:album>");
+        if (s.optString("art").startsWith("http")) b.append("<upnp:albumArtURI>").append(Util.esc(s.optString("art"))).append("</upnp:albumArtURI>");
+        b.append("<res protocolInfo=\"").append(Util.esc(proto)).append("\"");
+        if (s.optLong("size") > 0) b.append(" size=\"").append(s.optLong("size")).append("\"");
+        if (!dur.isEmpty()) b.append(" duration=\"").append(dur).append("\"");
+        if (s.optInt("sr") > 0) b.append(" sampleFrequency=\"").append(s.optInt("sr")).append("\"");
+        if (s.optInt("bits") > 0) b.append(" bitsPerSample=\"").append(s.optInt("bits")).append("\"");
+        return b.append(">").append(Util.esc(s.optString("url"))).append("</res></item>").toString();
+    }
     boolean isDsd(JSONObject x) { return (x.optString("proto") + x.optString("url")).toLowerCase().matches("(?s).*(dsf|dff|dsd).*") && !cfgB("allowDsd"); }
     boolean playable(int i) { return i >= 0 && i < queue.size() && !isDsd(queue.get(i)); }
     int headCode(String url) {
@@ -193,7 +255,7 @@ public class Core {
         if (code == 204 || code == 404) throw new IOException("这首歌的文件已经不在原来的位置（整理曲库挪过）。请在播放器上更新一次曲库（媒体扫描）再试");
         pos = i; cur = s; lastStart = System.currentTimeMillis(); wantPlay = true; saveQueue();
         rel = 0; dur = s.optDouble("dur", 0); uri = s.optString("url");
-        av("SetAVTransportURI", new String[]{"CurrentURI", s.optString("url")}, new String[]{"CurrentURIMetaData", meta(s)});
+        av("SetAVTransportURI", new String[]{"CurrentURI", here(s.optString("url"))}, new String[]{"CurrentURIMetaData", hereAll(meta(s))});
         av("Play", new String[]{"Speed", "1"});
         synchronized (hist) { if (hist.isEmpty() || hist.get(hist.size() - 1) != i) { hist.add(i); if (hist.size() > 200) hist.remove(0); } }
         final JSONObject song = s;
@@ -232,7 +294,7 @@ public class Core {
         if (sleepEnd) { av("SetNextAVTransportURI", new String[]{"NextURI", ""}, new String[]{"NextURIMetaData", ""}); return; }
         int i = nextIndex(true); if (i < 0) return;
         JSONObject x = queue.get(i); int code = headCode(x.optString("url")); if (code == 204 || code == 404) return;
-        av("SetNextAVTransportURI", new String[]{"NextURI", x.optString("url")}, new String[]{"NextURIMetaData", meta(x)});
+        av("SetNextAVTransportURI", new String[]{"NextURI", here(x.optString("url"))}, new String[]{"NextURIMetaData", hereAll(meta(x))});
         nextIdx = i;
     }
     public JSONObject step(int d) throws Exception {
@@ -249,20 +311,30 @@ public class Core {
         }
         wantPlay = false; throw new IOException(d > 0 ? "后面没有能放的歌了" : "前面没有能放的歌了");
     }
+    /* ---------- 连接记录：播放器息屏后 Wi-Fi 省电，回应会慢几十秒甚至不回。连续失败 2 次才算断开（一次慢不算），断开后放慢询问（最多 15 秒一次），不去狂敲一台睡着的播放器 ---------- */
+    volatile int failN; volatile long lastOkAt, lastTryAt; final java.util.LinkedList<JSONObject> connLog = new java.util.LinkedList<JSONObject>();
+    void connEvt(String kind, String msg, long ms) { try { JSONObject e = new JSONObject().put("t", System.currentTimeMillis()).put("kind", kind).put("msg", msg).put("ms", ms).put("ip", ip == null ? "" : ip); JSONArray a = new JSONArray(); synchronized (connLog) { connLog.addFirst(e); while (connLog.size() > 150) connLog.removeLast(); for (JSONObject x : connLog) a.put(x); } write(new File(dir, "conn_log.json"), a.toString()); } catch (Exception ignored) {} }
+    void connLoad() { try { JSONArray a = new JSONArray(read(new File(dir, "conn_log.json"))); synchronized (connLog) { for (int i = 0; i < a.length(); i++) connLog.add(a.getJSONObject(i)); } } catch (Exception ignored) {} }
+    boolean bgOk() { try { return ((android.os.PowerManager) ctx.getSystemService(Context.POWER_SERVICE)).isIgnoringBatteryOptimizations(ctx.getPackageName()); } catch (Exception e) { return true; } }
+    void bgAsk() { try { android.content.Intent i = new android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + ctx.getPackageName())); i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK); ctx.startActivity(i); } catch (Exception e) { try { android.content.Intent i = new android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS); i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK); ctx.startActivity(i); } catch (Exception ignored) {} } }
+    long backoff() { return failN < 2 ? 0 : Math.min(15000, 2000L * failN); }
+    JSONObject connView() throws JSONException { JSONArray a = new JSONArray(); synchronized (connLog) { for (JSONObject e : connLog) a.put(e); } boolean fd = false; if (ip != null) { java.net.Socket so = new java.net.Socket(); try { int pt = parseInt(cfg("ftpPort", "")); so.connect(new java.net.InetSocketAddress(ip, pt > 0 ? pt : 1212), 1500); fd = true; } catch (Exception ignored) {} finally { try { so.close(); } catch (Exception ignored) {} } }
+        return new JSONObject().put("fileDrop", fd).put("bgOk", bgOk()).put("online", online).put("failN", failN).put("lastOkAt", lastOkAt).put("ip", ip == null ? "" : ip).put("err", err).put("log", a).put("backoff", backoff()); }
     public JSONObject status() {
+        long t0 = System.currentTimeMillis(); lastTryAt = t0;
         try {
             String t = av("GetTransportInfo"), p = av("GetPositionInfo");
             state = Util.tag(t, "CurrentTransportState"); if (state.isEmpty()) state = "UNKNOWN";
             rel = Util.hms(Util.tag(p, "RelTime")); double d = Util.hms(Util.tag(p, "TrackDuration")); if (d > 0) dur = d;
             uri = Util.tag(p, "TrackURI"); at = System.currentTimeMillis(); online = true; err = "";
-            if (!wantPlay && !resumed && "PLAYING".equals(state) && cur != null && uri.equals(cur.optString("url"))) { resumed = true; wantPlay = true; bg.execute(new Runnable() { public void run() { try { armNext(); } catch (Exception ignored) {} } }); }
-            if (cur != null && !uri.isEmpty() && !uri.equals(cur.optString("url")) && nextIdx >= 0 && nextIdx < queue.size() && queue.get(nextIdx).optString("url").equals(uri)) {
+            if (!wantPlay && !resumed && "PLAYING".equals(state) && cur != null && Stats.path(uri).equals(Stats.path(cur.optString("url")))) { resumed = true; wantPlay = true; bg.execute(new Runnable() { public void run() { try { armNext(); } catch (Exception ignored) {} } }); }
+            if (cur != null && !uri.isEmpty() && !Stats.path(uri).equals(Stats.path(cur.optString("url"))) && nextIdx >= 0 && nextIdx < queue.size() && Stats.path(queue.get(nextIdx).optString("url")).equals(Stats.path(uri))) {
                 pos = nextIdx; cur = queue.get(pos); lastStart = System.currentTimeMillis(); gapless++; saveQueue();
                 bg.execute(new Runnable() { public void run() { try { armNext(); } catch (Exception ignored) {} } });
             }
             // 播放器在放的不是“当前”：多半是另一台设备点的（或在机器上点的）→ 照播放器报的信息显示，歌词跟着走
-            if (!uri.isEmpty() && (cur == null || !uri.equals(cur.optString("url")))) {
-                int k = -1; for (int j = 0; j < queue.size(); j++) if (queue.get(j).optString("url").equals(uri)) { k = j; break; }
+            if (!uri.isEmpty() && (cur == null || !Stats.path(uri).equals(Stats.path(cur.optString("url"))))) {
+                int k = -1; for (int j = 0; j < queue.size(); j++) if (Stats.path(queue.get(j).optString("url")).equals(Stats.path(uri))) { k = j; break; }
                 if (k >= 0) { pos = k; cur = queue.get(k); }
                 else {
                     JSONObject it = didlSong(Util.tag(p, "TrackMetaData"));
@@ -270,12 +342,21 @@ public class Core {
                     cur = it; wantPlay = false;
                 }
             }
-        } catch (Exception e) { online = false; err = String.valueOf(e.getMessage()); }
+            long ms = System.currentTimeMillis() - t0; if (failN >= 2) connEvt("back", "又连上了（之前连续 " + failN + " 次没回应，断了 " + Math.max(1, (t0 - lastOkAt) / 1000) + " 秒）", ms); else if (ms > 3000) connEvt("slow", "回应很慢", ms);
+            failN = 0; lastOkAt = System.currentTimeMillis();
+        } catch (Exception e) {
+            failN++; err = String.valueOf(e.getMessage()); long ms = System.currentTimeMillis() - t0;
+            boolean to = e instanceof java.net.SocketTimeoutException || err.contains("timed out") || err.contains("超时");
+            if (failN >= 2) online = false;
+            if (failN <= 3 || failN % 20 == 0) connEvt(failN == 2 ? "down" : "fail", (to ? "播放器没回应（超时）" : err) + (failN >= 2 ? " · 连续 " + failN + " 次" : " · 先不算断"), ms);
+        }
+        try { stats.tick(); } catch (Exception ignored) {}
         changed();
         return view();
     }
     void watch() throws Exception {
         if (!(System.currentTimeMillis() - seen < 30000 || wantPlay || sleepEnd || sleepUntil > 0 || listener != null)) return;
+        if (System.currentTimeMillis() - lastTryAt < backoff()) return;   // 断开时放慢
         String prev = state;
         status();
         if (wantPlay && cur != null && "PLAYING".equals(state) && dur > 0 && dur - rel < 6 && !endLoop) {
@@ -313,14 +394,14 @@ public class Core {
         JSONObject o = new JSONObject();
         try {
             double live = "PLAYING".equals(state) ? (System.currentTimeMillis() - at) / 1000.0 : 0;
-            o.put("online", online); o.put("err", err); o.put("player", playerName == null ? "" : playerName); o.put("state", state);
+            o.put("online", online); o.put("connecting", lastOkAt == 0 && failN < 2); o.put("failN", failN); o.put("err", err); o.put("player", playerName == null ? "" : playerName); o.put("state", state);
             o.put("rel", Math.min(dur > 0 ? dur : 1e9, rel + live)); o.put("dur", dur); o.put("ip", ip == null ? "" : ip);
             if (cur != null) {
                 JSONObject c = new JSONObject(); c.put("title", cur.optString("title")); c.put("artist", cur.optString("artist")); c.put("album", cur.optString("album"));
                 String art = cur.optString("art"); c.put("art", art.isEmpty() ? "" : "/api/music/art?u=" + URLEncoder.encode(art, "UTF-8"));
                 c.put("sr", cur.optInt("sr")); c.put("bits", cur.optInt("bits")); c.put("url", cur.optString("url")); c.put("ext", cur.optBoolean("ext")); o.put("cur", c);
             } else o.put("cur", JSONObject.NULL);
-            o.put("pos", pos); o.put("queueLen", queue.size()); o.put("vol", vol == null ? JSONObject.NULL : vol); o.put("mode", mode);
+            o.put("pos", pos); try { o.put("fav", cur != null && fav.has(cur)); } catch (Exception ignored) {} o.put("queueLen", queue.size()); o.put("vol", vol == null ? JSONObject.NULL : vol); o.put("mode", mode);
             o.put("loud", loud == null ? JSONObject.NULL : loud); o.put("gapless", gapless);
             if (sleepEnd) o.put("sleep", new JSONObject().put("endOfTrack", true));
             else if (sleepUntil > 0) o.put("sleep", new JSONObject().put("left", Math.max(0, (sleepUntil - System.currentTimeMillis()) / 1000)).put("min", sleepMin));
@@ -459,6 +540,7 @@ public class Core {
         if (!prefs.getBoolean("lyrics", true)) return new JSONObject().put("found", false).put("off", true);
         String key = s.optString("url");
         synchronized (lyr) { if (lyr.containsKey(key)) return lyr.get(key); }
+        JSONObject cached = lyrDisk(s); if (cached != null) { synchronized (lyr) { lyr.put(key, cached); } return cached; }
         JSONObject q = lyrQuery(s), ch = lchoice().optJSONObject(lyrKey(s)), out = null; String er = "";
         double dur = q.optDouble("dur", 0);
         try {
@@ -478,7 +560,7 @@ public class Core {
             }
         } catch (Exception e) { er = String.valueOf(e.getMessage()); out = new JSONObject().put("found", false).put("err", er); }
         // 都没找到、又不是纯音乐：填了群星地址的话，借电脑离线听写
-        if (!out.optBoolean("found") && !out.optBoolean("hidden") && er.isEmpty() && prefs.getBoolean("set_asr", true) && !cfg("hubUrl", "").isEmpty()) {
+        if (!out.optBoolean("found") && !out.optBoolean("hidden") && er.isEmpty() && !"lyr-prefetch".equals(Thread.currentThread().getName()) && prefs.getBoolean("set_asr", true) && !cfg("hubUrl", "").isEmpty()) {
             try {
                 JSONObject a = hub("GET", "/api/music/lyrics/asr?url=" + enc(s.optString("url")) + "&title=" + enc(s.optString("title")) + "&artist=" + enc(s.optString("artist")) + "&dur=" + (long) s.optDouble("dur", 0), null);
                 if (a != null && "done".equals(a.optString("state")) && !a.optString("text").isEmpty()) out = new JSONObject().put("found", true).put("synced", true).put("text", a.optString("text")).put("src", a.optString("src")).put("asr", true);
@@ -494,6 +576,8 @@ public class Core {
             } catch (Exception ignored) {}
         }
         out.put("q", q).put("needT2S", true);
+        if (out.optBoolean("found") && !out.optBoolean("asr")) lyrSave(s, out);
+        else if (!out.optBoolean("found") && !er.isEmpty() && !out.optBoolean("hidden")) out.put("offline", true).put("err", "现在没网，这首的歌词还没存到手机上（有网时放一次，或者在设置里“下载全部歌词”）");
         if (er.isEmpty() || out.optBoolean("found")) synchronized (lyr) { if (lyr.size() > 300) lyr.remove(lyr.keySet().iterator().next()); lyr.put(key, out); }
         return out;
     }
@@ -534,6 +618,47 @@ public class Core {
         for (int i = 0; i < s.length(); i++) { char c = s.charAt(i); if (c >= 0x4e00 && c <= 0x9fff) han++; else if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) lat++; else if ((c >= 0x3040 && c <= 0x30ff) || (c >= 0xac00 && c <= 0xd7af)) kana++; }
         double f = lat / 3.0 + kana; return f > han * 1.5 && f > 20;
     }
+    /* ---------- 离线歌词：找到的歌词存在手机上（按 歌名|歌手 存，不跟 IP 走），没网时直接用 ---------- */
+    File lyrDir() { File d = new File(dir, "lyrcache"); d.mkdirs(); return d; }
+    File lyrFile(JSONObject s) {
+        String k = lyrKey(s); try { byte[] h = java.security.MessageDigest.getInstance("MD5").digest(k.getBytes(Util.UTF8)); StringBuilder b = new StringBuilder(); for (int i = 0; i < 8; i++) b.append(String.format("%02x", h[i])); k = b.toString(); } catch (Exception e) { k = Integer.toHexString(k.hashCode()); }
+        return new File(lyrDir(), k + ".json");
+    }
+    JSONObject lyrDisk(JSONObject s) { File f = lyrFile(s); if (!f.exists()) return null; try { return new JSONObject(read(f)).put("offlineCopy", true); } catch (Exception e) { return null; } }
+    void lyrSave(JSONObject s, JSONObject out) { try { JSONObject o = new JSONObject(out.toString()); o.remove("offlineCopy"); o.put("savedAt", System.currentTimeMillis()); write(lyrFile(s), o.toString()); } catch (Exception ignored) {} }
+    /** 把曲库里所有歌的歌词提前下好（在家里有网时点一次），之后地铁上没网也能看 */
+    volatile JSONObject lpre = null; volatile boolean lpreStop = false;
+    JSONObject lyrPrefetch(JSONObject b) throws Exception {
+        if (b.optBoolean("stop")) { lpreStop = true; return lpreView(); }
+        if (b.optBoolean("start") && (lpre == null || !"run".equals(lpre.optString("state")))) {
+            final List<JSONObject> L = new ArrayList<JSONObject>(meta.dms(false).values());
+            final JSONObject j = new JSONObject().put("state", "run").put("total", L.size()).put("done", 0).put("got", 0).put("none", 0).put("had", 0).put("t0", System.currentTimeMillis());
+            lpre = j; lpreStop = false;
+            new Thread(new Runnable() { public void run() {
+                int netErr = 0;
+                for (JSONObject x : L) {
+                    if (lpreStop) { put(j, "state", "stop"); break; }
+                    try {
+                        put(j, "cur", x.optString("title"));
+                        if (lyrFile(x).exists()) inc(j, "had");
+                        else { JSONObject r = lyrics(x); if (r.optBoolean("found")) { inc(j, "got"); netErr = 0; } else if (r.optBoolean("offline")) { if (++netErr >= 6) { put(j, "state", "err"); put(j, "err", "网断了，先停下；有网时再点一次会接着下"); break; } } else inc(j, "none");
+                            try { Thread.sleep(300); } catch (InterruptedException e) { break; } }
+                    } catch (Exception ignored) {}
+                    inc(j, "done");
+                }
+                if ("run".equals(j.optString("state"))) put(j, "state", "done"); put(j, "cur", "");
+            } }, "lyr-prefetch").start();
+        }
+        return lpreView();
+    }
+    static void put(JSONObject j, String k, Object v) { synchronized (j) { try { j.put(k, v); } catch (JSONException ignored) {} } }
+    static void inc(JSONObject j, String k) { synchronized (j) { try { j.put(k, j.optInt(k) + 1); } catch (JSONException ignored) {} } }
+    JSONObject lpreView() throws Exception {
+        String[] n = lyrDir().list(); JSONObject o = new JSONObject().put("saved", n == null ? 0 : n.length);
+        try { o.put("songs", meta.dms(false).size()); } catch (Exception ignored) {}
+        JSONObject j = lpre; if (j != null) synchronized (j) { o.put("job", new JSONObject(j.toString())); }
+        return o;
+    }
     JSONObject lyrUse(JSONObject s, JSONObject b) throws Exception {
         if (s == null) throw new IOException("现在没有在放的歌");
         JSONObject c = lchoice(); String k = lyrKey(s);
@@ -541,7 +666,7 @@ public class Core {
         else if (b.optBoolean("none")) c.put(k, new JSONObject().put("none", true));
         else { if (b.optString("src").isEmpty()) throw new IOException("缺来源"); c.put(k, new JSONObject().put("src", b.optString("src")).put("id", b.optString("id"))); }
         write(new File(dir, "lyrics_choice.json"), c.toString());
-        synchronized (lyr) { lyr.remove(s.optString("url")); }
+        synchronized (lyr) { lyr.remove(s.optString("url")); } lyrFile(s).delete();
         return lyrics(s);
     }
 
@@ -594,6 +719,12 @@ public class Core {
         }
         buildPidx();
     }
+    /** 搜索用：有现成的路径索引就用（没加载就读文件），没有就后台去建，这次先不等 */
+    Map<String, String> pidxUrlNow() {
+        if (pidx == null) { try { mkPidx(new JSONObject(read(new File(dir, "pathindex.json")))); } catch (Exception ignored) {} }
+        if (pidx == null || System.currentTimeMillis() - pidxTs > 30 * 60000L) { if (!pidxBuilding) bg.execute(new Runnable() { public void run() { try { pathIndex(true); } catch (Exception ignored) {} } }); }
+        return pidxUrl;
+    }
     synchronized void buildPidx() throws Exception {
         pidxBuilding = true;
         try { buildPidx0(); } finally { pidxBuilding = false; }
@@ -608,7 +739,25 @@ public class Core {
         JSONObject j = new JSONObject().put("ts", System.currentTimeMillis()).put("entries", entries);
         write(new File(dir, "pathindex.json"), j.toString()); mkPidx(j);
     }
+    /** 现场去播放器的「文件夹」视图里翻到这个文件夹，拿到里面每首歌（索引可能是半小时前的，刚传的歌不在里面） */
+    public JSONArray liveDir(String playerDir) throws Exception {
+        String pre = pre(); if (!(playerDir + "/").startsWith(pre + "/")) return null;
+        JSONArray roots = browse("6", 0, 50).getJSONArray("items"); String id = null;
+        for (int i = 0; i < roots.length(); i++) { JSONObject r = roots.getJSONObject(i); if ("dir".equals(r.optString("kind")) && r.optString("title").toLowerCase().contains("internal")) id = r.getString("id"); }
+        if (id == null) return null;
+        for (String seg : playerDir.substring(pre.length()).split("/")) {
+            if (seg.isEmpty()) continue; String next = null;
+            for (int st = 0, total = 1; st < total && next == null; st += 200) { JSONObject j = browse(id, st, 200); total = j.getInt("total"); JSONArray it = j.getJSONArray("items"); if (it.length() == 0) break;
+                for (int k = 0; k < it.length(); k++) { JSONObject x = it.getJSONObject(k); if ("dir".equals(x.optString("kind")) && x.optString("title").equalsIgnoreCase(seg)) { next = x.getString("id"); break; } } }
+            if (next == null) return null; id = next;
+        }
+        JSONArray out = new JSONArray();
+        for (int st = 0, total = 1; st < total; st += 200) { JSONObject j = browse(id, st, 200); total = j.getInt("total"); JSONArray it = j.getJSONArray("items"); if (it.length() == 0) break; for (int k = 0; k < it.length(); k++) if (!"dir".equals(it.getJSONObject(k).optString("kind"))) out.put(it.getJSONObject(k)); }
+        return out;
+    }
+    volatile int pidxCount = 0;   // 重新读文件夹时已经找到几首（看进度用）
     void walk(String id, String p, int lv, JSONArray out) throws Exception {
+        pidxCount = out.length();
         for (int st = 0, total = 1; st < total; st += 200) {
             JSONObject j = browse(id, st, 200); total = j.getInt("total"); JSONArray it = j.getJSONArray("items"); if (it.length() == 0) break;
             for (int k = 0; k < it.length(); k++) {
@@ -855,7 +1004,11 @@ public class Core {
     /* ---------- 接口分发（和电脑版同名同参数） ---------- */
     public JSONObject api(String p, Map<String, String> q, JSONObject body) throws Exception {
         seen = System.currentTimeMillis();
-        if (p.equals("status")) return System.currentTimeMillis() - at > 1500 ? status() : view();
+        if (p.equals("status")) return System.currentTimeMillis() - at > 1500 && System.currentTimeMillis() - lastTryAt >= Math.max(1500, backoff()) ? status() : view();
+        if (p.equals("conn")) return connView();
+        if (p.equals("conn/bg")) { bgAsk(); return new JSONObject().put("asked", true); }
+        if (p.equals("search")) return meta.search(q.get("q"), Math.min(500, q.containsKey("n") ? parseInt(q.get("n")) : 200), q.get("f"));
+        if (p.equals("search/lyrics")) return meta.lyrSearch(q.get("q"), Math.min(200, q.containsKey("n") ? parseInt(q.get("n")) : 100));
         if (p.equals("browse")) return browse(q.containsKey("id") ? q.get("id") : "0", parseInt(q.get("start")), Math.min(200, q.containsKey("count") ? parseInt(q.get("count")) : 100));
         if (p.equals("play")) return play(body.optJSONArray("items") == null ? new JSONArray() : body.optJSONArray("items"), body.optInt("index", 0));
         if (p.equals("pause")) { av("Pause"); wantPlay = false; return status(); }
@@ -880,11 +1033,15 @@ public class Core {
         if (p.equals("lyrics")) return cur == null ? new JSONObject().put("found", false) : lyrics(cur);
         if (p.equals("lyrics/search")) { JSONObject q0 = cur == null ? new JSONObject().put("title", "").put("artist", "").put("dur", 0) : lyrQuery(cur); return lyrCands(q.containsKey("title") ? q.get("title") : q0.optString("title"), q.containsKey("artist") ? q.get("artist") : q0.optString("artist"), q.containsKey("dur") && parseInt(q.get("dur")) > 0 ? parseInt(q.get("dur")) : q0.optDouble("dur", 0)); }
         if (p.equals("lyrics/use")) return lyrUse(cur, body);
+        if (p.equals("lyrics/offline")) return lyrPrefetch(body == null ? new JSONObject() : body);
         if (p.equals("settings")) return settings(body);
         if (p.equals("ai/config")) return aiConfig(body);
         if (p.equals("ai/chat")) return aiChat(body);
         if (p.equals("word/lookup")) return wordLookup(q.get("w"));
         if (p.equals("word/add")) return wordAdd(body);
+        if (p.equals("songs")) { Map<String, String> pu = meta.pidxUrlNow(); JSONArray a = new JSONArray(); for (JSONObject x : meta.dms(false).values()) { JSONObject y = new JSONObject(x.toString()); String pp = pu == null ? null : pu.get(x.optString("url")); if (pp != null) y.put("path", pp); a.put(y); } return new JSONObject().put("items", a).put("indexTs", meta.dmsTs); }
+        if (p.equals("fav") || p.startsWith("fav/")) return fav.api(p, q, body == null ? new JSONObject() : body);
+        if (p.equals("stats/heat")) return stats.heat(q.containsKey("range") ? q.get("range") : "365");
         if (p.equals("stats")) { JSONObject r = null; try { r = hub("GET", "/api/music/stats", null); } catch (Exception ignored) {} if (r == null) throw new IOException("听歌统计在电脑上的群星里记；在设置里填群星地址就能看到"); return r; }
         if (p.equals("lyricsq")) return lyrics(new JSONObject().put("url", "q:" + q.get("title") + q.get("artist")).put("title", q.get("title")).put("artist", q.containsKey("artist") ? q.get("artist") : "").put("dur", parseInt(q.get("dur"))));
         if (p.equals("queue")) return queueView();
@@ -902,6 +1059,7 @@ public class Core {
         if (p.equals("pl/play")) { JSONObject g = plGet(body.optString("name")); JSONArray e = g.getJSONArray("entries"), items = new JSONArray(); int idx = 0, want = body.optInt("i", 0); for (int k = 0; k < e.length(); k++) { Object it = e.getJSONObject(k).opt("item"); if (it instanceof JSONObject) { if (k == want) idx = items.length(); items.put(it); } } return play(items, idx); }
         if (p.equals("reindex")) { pathIndex(true); return new JSONObject().put("paths", pidx == null ? 0 : pidx.size()); }
         if (p.equals("rediscover")) return discover();
+        if (p.equals("space")) return space(q.containsKey("refresh"));
         if (p.equals("sink")) { String x = Upnp.soap(rUrl("cm"), Upnp.CM, "GetProtocolInfo", new String[0][], 8000); return new JSONObject().put("sink", new JSONArray(java.util.Arrays.asList(Util.tag(x, "Sink").split(",")))); }
         if (p.equals("config")) return body.length() > 0 ? setCfg(body) : cfgJson();
         throw new IOException("没有这个接口: " + p);

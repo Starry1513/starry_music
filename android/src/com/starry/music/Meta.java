@@ -117,13 +117,82 @@ public class Meta {
         m = Pattern.compile("^(.+?) - (.+)$").matcher(f); if (m.find()) return new String[]{m.group(2).trim(), m.group(1).trim()};
         return new String[]{f.trim(), ""};
     }
-    volatile Map<String, JSONObject> dmsByUrl; volatile long dmsTs;
+    /** 曲库搜索：歌名 / 歌手 / 专辑 / 文件夹·文件名，繁简、大小写、空格和标点都不算；几个词用空格隔开就是都要有。f = all|title|artist|album|path */
+    JSONObject search(String q, int n, String f) throws Exception {
+        if (f == null || f.isEmpty()) f = "all";
+        List<String> tok = new ArrayList<String>(); for (String t : String.valueOf(q).trim().split("\\s+")) { String k = norm(t); if (!k.isEmpty()) tok.add(k); }
+        JSONArray o = new JSONArray(); if (tok.isEmpty()) return new JSONObject().put("items", o).put("total", 0);
+        boolean wantPath = f.equals("all") || f.equals("path");
+        Map<String, String> pu = wantPath ? core.pidxUrlNow() : null;
+        List<Object[]> hit = new ArrayList<Object[]>();
+        for (JSONObject x : dms(false).values()) {
+            boolean ft = f.equals("all") || f.equals("title"), fa = f.equals("all") || f.equals("artist"), fl = f.equals("all") || f.equals("album");
+            String t = ft ? norm(x.optString("title")) : "", a = fa ? norm(x.optString("artist")) : "", al = fl ? norm(x.optString("album")) : "";
+            String pp = null; int sc = 0; boolean all = true;
+            for (String k : tok) {
+                int s = ft && t.startsWith(k) ? 30 : ft && t.contains(k) ? 20 : fa && a.contains(k) ? 12 : fl && al.contains(k) ? 6 : 0;
+                if (s == 0 && pu != null) { if (pp == null) { String p0 = pu.get(x.optString("url")); pp = p0 == null ? "" : norm(p0.replaceFirst("^/storage/(emulated/\\d+|[^/]+)/(ACRO_CA1000T_Contents/)?", "")); } if (pp.contains(k)) s = 3; }
+                if (s == 0) { all = false; break; } sc += s;
+            }
+            if (all) hit.add(new Object[]{ sc, x });
+        }
+        Collections.sort(hit, new Comparator<Object[]>() { public int compare(Object[] p, Object[] r) { int d = (Integer) r[0] - (Integer) p[0]; return d != 0 ? d : ((JSONObject) p[1]).optString("title").compareTo(((JSONObject) r[1]).optString("title")); } });
+        for (int i = 0; i < Math.min(n, hit.size()); i++) { JSONObject x = new JSONObject(((JSONObject) hit.get(i)[1]).toString()); if (pu != null) { String p0 = pu.get(x.optString("url")); if (p0 != null) x.put("path", p0); } o.put(x); }
+        return new JSONObject().put("items", o).put("total", hit.size()).put("indexTs", dmsTs).put("pathPending", wantPath && pu == null);
+    }
+    JSONObject search(String q, int n) throws Exception { return search(q, n, "all"); }
+
+    /** 按歌词搜：网易云歌词搜索（type=1006）找出“哪些歌里有这句”，再对回自己曲库里的歌（歌名对上，歌手对上的优先）。歌词本身不存 */
+    JSONObject lyrSearch(String q, int n) throws Exception {
+        String q0 = String.valueOf(q == null ? "" : q).trim(); JSONArray o = new JSONArray();
+        if (norm(q0).length() < 2) return new JSONObject().put("items", o).put("total", 0).put("err", "歌词至少输两个字");
+        Map<String, List<JSONObject>> byT = new HashMap<String, List<JSONObject>>();
+        for (JSONObject x : dms(false).values()) { String k = core(x.optString("title")); if (k.isEmpty()) continue; List<JSONObject> L = byT.get(k); if (L == null) byT.put(k, L = new ArrayList<JSONObject>()); L.add(x); }
+        JSONArray songs = new JSONArray(); String err = "";
+        for (int page = 0; page < 2; page++) {
+            try {
+                JSONObject j = new JSONObject(new String(Util.http("POST", "https://music.163.com/api/cloudsearch/pc?s=" + enc(q0) + "&type=1006&limit=50&offset=" + (page * 50), Core.UA(), new byte[0], 10000).body, Util.UTF8));
+                JSONArray a = j.optJSONObject("result") == null ? null : j.optJSONObject("result").optJSONArray("songs");
+                if (a == null || a.length() == 0) break; for (int i = 0; i < a.length(); i++) songs.put(a.get(i)); if (a.length() < 50) break;
+            } catch (Exception e) { err = "网易云歌词搜索没连上：" + e.getMessage(); break; }
+        }
+        Set<String> seen = new HashSet<String>(); String nq = norm(q0);
+        for (int i = 0; i < songs.length() && o.length() < n; i++) {
+            JSONObject s = songs.optJSONObject(i); if (s == null) continue;
+            String name = s.optString("name"); StringBuilder ar = new StringBuilder(); JSONArray A = s.optJSONArray("ar"); if (A != null) for (int k = 0; k < A.length(); k++) ar.append(k > 0 ? " & " : "").append(A.optJSONObject(k) == null ? "" : A.optJSONObject(k).optString("name"));
+            List<JSONObject> L = byT.get(core(name));
+            if (L == null) { String kn = core(name); if (kn.length() >= 3) for (Map.Entry<String, List<JSONObject>> e : byT.entrySet()) if (e.getKey().length() >= 3 && (e.getKey().startsWith(kn) || kn.startsWith(e.getKey()))) { L = e.getValue(); break; } }
+            if (L == null) continue;
+            List<JSONObject> best = new ArrayList<JSONObject>(); for (JSONObject x : L) if (sameArtist(x.optString("artist"), ar.toString())) best.add(x);
+            if (best.isEmpty()) best = L;
+            String line = lyrLine(s.opt("lyrics"), nq, q0);
+            for (JSONObject x0 : best) { if (!seen.add(x0.optString("url"))) continue; JSONObject x = new JSONObject(x0.toString()); x.put("lyr", line); x.put("lyrSrc", name + (ar.length() > 0 ? " - " + ar : "")); o.put(x); }
+        }
+        JSONObject r = new JSONObject().put("items", o).put("total", o.length()).put("online", songs.length());
+        if (!err.isEmpty()) r.put("err", err); return r;
+    }
+    /** 从网易云返回的 lyrics 字段里挑出包含搜索词的那一行（它有时是字符串数组，有时是 {txt, range}） */
+    String lyrLine(Object ly, String nq, String raw) {
+        List<String> lines = new ArrayList<String>();
+        if (ly instanceof JSONArray) { JSONArray a = (JSONArray) ly; for (int i = 0; i < a.length(); i++) for (String l : a.optString(i).split("\\n")) lines.add(l); }
+        else if (ly instanceof JSONObject) { for (String l : ((JSONObject) ly).optString("txt").split("\\n")) lines.add(l); }
+        else if (ly != null) for (String l : String.valueOf(ly).split("\\n")) lines.add(l);
+        String[] tk = raw.trim().split("\\s+"); String bestL = ""; int bs = 0;
+        for (String l0 : lines) {
+            String l = l0.replaceAll("<[^>]+>", "").replaceAll("\\[[0-9:.]+\\]", "").trim(); if (l.isEmpty()) continue; String nl = norm(l);
+            int sc = nl.contains(nq) ? 100 : 0; for (String k : tk) if (!norm(k).isEmpty() && nl.contains(norm(k))) sc += 10;
+            if (sc > bs) { bs = sc; bestL = l; }
+        }
+        return S(bestL.length() > 60 ? bestL.substring(0, 60) + "…" : bestL);
+    }
+    Map<String, String> pidxUrlNow() { return core.pidxUrlNow(); }
+    volatile Map<String, JSONObject> dmsByUrl; volatile long dmsTs; volatile int[] dmsProg = {0, 0};   // 重新读歌曲列表的进度（读到第几首 / 一共几首）
     synchronized Map<String, JSONObject> dms(boolean force) throws Exception {
         File f = new File(core.dir, "dms.json");
         if (dmsByUrl == null && !force) try { mkDms(new JSONObject(Core.read(f))); } catch (Exception ignored) {}
         if (dmsByUrl != null && !force) { if (System.currentTimeMillis() - dmsTs > 10 * 60000L) core.bg.execute(new Runnable() { public void run() { try { dms(true); } catch (Exception ignored) {} } }); return dmsByUrl; }
         JSONArray all = new JSONArray(); int st = 0, total = 1;
-        while (st < total) { JSONObject j = core.browse("1", st, 200); total = j.getInt("total"); JSONArray it = j.getJSONArray("items"); if (it.length() == 0) break; for (int i = 0; i < it.length(); i++) { JSONObject x = it.getJSONObject(i); x.remove("didl"); if ("song".equals(x.optString("kind"))) all.put(x); } st += 200; }
+        while (st < total) { JSONObject j = core.browse("1", st, 200); total = j.getInt("total"); dmsProg = new int[]{ st, total }; JSONArray it = j.getJSONArray("items"); if (it.length() == 0) break; for (int i = 0; i < it.length(); i++) { JSONObject x = it.getJSONObject(i); x.remove("didl"); if ("song".equals(x.optString("kind"))) all.put(x); } st += 200; }
         JSONObject j = new JSONObject().put("ts", System.currentTimeMillis()).put("songs", all); Core.write(f, j.toString()); mkDms(j); return dmsByUrl;
     }
     void mkDms(JSONObject j) throws JSONException { Map<String, JSONObject> m = new HashMap<String, JSONObject>(); JSONArray a = j.getJSONArray("songs"); for (int i = 0; i < a.length(); i++) m.put(a.getJSONObject(i).optString("url"), a.getJSONObject(i)); dmsByUrl = m; dmsTs = j.getLong("ts"); }

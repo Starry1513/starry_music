@@ -99,6 +99,7 @@ public class Server {
         String api = r.path.replaceFirst("^/api/music/?", "");
         if (api.equals("art")) {
             String u = r.q.get("u");
+            if (u != null) u = core.here(u);   // 封面地址也可能是家里 Wi-Fi 时的旧 IP
             if (u == null || core.ip == null || !u.startsWith("http://" + core.ip + ":")) { send(o, 400, "text/plain", new byte[0]); return; }
             try { Util.Resp x = Util.http("GET", u, null, null, 8000); send(o, 200, x.type == null ? "image/jpeg" : x.type, x.body); } catch (Exception e) { send(o, 502, "text/plain", new byte[0]); }
             return;
@@ -120,6 +121,9 @@ public class Server {
             if (api.equals("ftp/jobs")) { json(o, 200, core.jobsView().put("ok", true)); return; }
             JSONObject body = new JSONObject();
             if (r.len > 0) { byte[] b = new byte[(int) Math.min(r.len, 4_000_000)]; int got = 0; while (got < b.length) { int n = r.body.read(b, got, b.length - got); if (n <= 0) break; got += n; } String t = new String(b, 0, got, Util.UTF8).trim(); if (!t.isEmpty()) body = new JSONObject(t); }
+            if (api.startsWith("up/")) { json(o, 200, core.upgrade.api(api.substring(3), body).put("ok", true)); return; }
+            if (api.startsWith("lib/")) { json(o, 200, core.lib.api(api.substring(4), body).put("ok", true)); return; }
+            if (api.startsWith("fm/")) { json(o, 200, core.fm.api(api.substring(3), body).put("ok", true)); return; }
             if (api.equals("ftp/batch")) { json(o, 200, core.batch(body.getJSONArray("ops")).put("ok", true)); return; }
             json(o, 200, core.api(api, r.q, body).put("ok", true));
         } catch (Exception e) { json(o, 400, err(String.valueOf(e.getMessage()))); }

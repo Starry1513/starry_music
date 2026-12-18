@@ -296,6 +296,65 @@ module.exports = function extend(MusicCore, T2S) {
   P.api = async function (u, body) {
     const p = u.pathname.replace(/^\/api\/music\/?/, ''), Q = k => u.searchParams.get(k);
     this.flacAuto();
+    if (p === 'search') {   // 曲库搜索：歌名 / 歌手 / 专辑 / 文件夹·文件名，繁简、大小写、空格标点都不算；空格隔开的几个词都要有。f = all|title|artist|album|path
+      const tok = String(Q('q') || '').trim().split(/\s+/).map(norm).filter(Boolean), n = Math.min(500, +Q('n') || 200), f = Q('f') || 'all';
+      if (!tok.length) return { items: [], total: 0 };
+      const ft = f === 'all' || f === 'title', fa = f === 'all' || f === 'artist', fl = f === 'all' || f === 'album', fp = f === 'all' || f === 'path';
+      let pu = null; if (fp) { this.pathIndex().catch(() => {}); pu = this.pidx ? this.pidx.byUrl : null; }   // 有现成索引（读文件是同步的）就用；没有就后台去建，这次先不等
+      const hit = [];
+      for (const x of (await this.dmsAll()).songs) { const t = ft ? norm(x.title) : '', a = fa ? norm(x.artist) : '', al = fl ? norm(x.album) : ''; let pp = null, sc = 0, ok = true;
+        for (const k of tok) { let s = ft && t.startsWith(k) ? 30 : ft && t.includes(k) ? 20 : fa && a.includes(k) ? 12 : fl && al.includes(k) ? 6 : 0;
+          if (!s && pu) { if (pp == null) pp = norm(String(pu.get(x.url) || '').replace(/^\/storage\/(emulated\/\d+|[^/]+)\/(ACRO_CA1000T_Contents\/)?/, '')); if (pp.includes(k)) s = 3; }
+          if (!s) { ok = false; break; } sc += s; }
+        if (ok) hit.push([sc, x]); }
+      hit.sort((p, r) => r[0] - p[0] || String(p[1].title).localeCompare(String(r[1].title)));
+      return { items: hit.slice(0, n).map(h => (pu && pu.get(h[1].url) ? Object.assign({}, h[1], { path: pu.get(h[1].url) }) : h[1])), total: hit.length, indexTs: this.dms && this.dms.ts, pathPending: fp && !pu };
+    }
+    if (p === 'lib/del') {   // 从播放器上删掉几首歌（搜索结果 / 曲库里点“删除”）：按 url 找文件 → FTP 删 → 歌单里去掉 → 本地索引同步改
+      const items = [].concat(body.items || []).slice(0, 200), pre = this.pre(), res = [], todo = [];
+      let pidx = null; try { pidx = await this.pathIndex(); } catch (e) {}
+      for (const x of items) { let pth = pidx && pidx.byUrl.get(x.url);
+        if (!pth) { try { pidx = await this.pathIndex(true); pth = pidx.byUrl.get(x.url); } catch (e) {} }
+        if (!pth) { res.push({ title: x.title, ok: 0, err: '找不到这首歌的文件位置' }); continue; }
+        if (!pth.startsWith(pre + '/')) { res.push({ title: x.title, ok: 0, err: '在存储卡上，FTP 碰不到，只能在播放器上自己删' }); continue; }
+        todo.push({ rp: pth.slice(pre.length), full: pth, url: x.url, title: x.title }); }
+      const gone = [];
+      if (todo.length) await this.withFtp(async c => { for (const d of todo) { try { await c.dele(d.rp); gone.push(d); res.push({ title: d.title, path: d.rp, ok: 1 }); } catch (e) { res.push({ title: d.title, ok: 0, err: e.message }); } } });
+      let pl = 0;
+      if (gone.length) {
+        const G = new Set(gone.map(d => d.full.toLowerCase()));
+        try { for (const it of (await this.plList()).items) { try { const g = await this.plGet(it.name); const ps = (g.entries || []).map(e => e.path); const np = ps.filter(x => !G.has(String(x).toLowerCase())); if (np.length !== ps.length) { await this.plSave(it.name, np); pl++; } } catch (e) {} } } catch (e) {}
+        try { const f = path.join(this.dataDir, 'music_pathindex.json'), j = JSON.parse(fs.readFileSync(f, 'utf8')); j.entries = j.entries.filter(e => !G.has(String(e[0]).toLowerCase())); fs.writeFileSync(f, JSON.stringify(j)); this.pidx = this.mkPidx(j); } catch (e) {}
+        const U = new Set(gone.map(d => d.url)); if (this.dms) this.dms.songs = this.dms.songs.filter(x => !U.has(x.url));
+        if (this.libRescan) this.libRescan();
+      }
+      return { items: res, deleted: gone.length, playlists: pl };
+    }
+    if (p === 'songs') { this.pathIndex().catch(() => {}); const pu = this.pidx && this.pidx.byUrl; return { items: (await this.dmsAll()).songs.map(x => (pu && pu.get(x.url) ? Object.assign({}, x, { path: pu.get(x.url) }) : x)), indexTs: this.dms && this.dms.ts }; }
+    if (p === 'search/lyrics') {   // 按歌词搜：网易云歌词搜索找出“哪些歌里有这句”，再对回自己曲库（歌名对上，歌手对上的优先）。歌词本身不存
+      const q0 = String(Q('q') || '').trim(), n = Math.min(200, +Q('n') || 100);
+      if (norm(q0).length < 2) return { items: [], total: 0, err: '歌词至少输两个字' };
+      const byT = new Map(); for (const x of (await this.dmsAll()).songs) { const k = core(x.title); if (!k) continue; if (!byT.has(k)) byT.set(k, []); byT.get(k).push(x); }
+      let songs = [], err = '';
+      for (let pg = 0; pg < 2; pg++) {
+        try { const r = J(await req('https://music.163.com/api/cloudsearch/pc?' + new URLSearchParams({ s: q0, type: 1006, limit: 50, offset: pg * 50 }), { method: 'POST', headers: NE }));
+          const a = (r.result && r.result.songs) || []; songs = songs.concat(a); if (a.length < 50) break; }
+        catch (e) { err = '网易云歌词搜索没连上：' + e.message; break; }
+      }
+      const nq = norm(q0), tk = q0.split(/\s+/).map(norm).filter(Boolean);
+      const line = ly => { let L = []; if (Array.isArray(ly)) ly.forEach(t => L.push(...String(t).split('\n'))); else if (ly && typeof ly === 'object') L = String(ly.txt || '').split('\n'); else if (ly) L = String(ly).split('\n');
+        let best = '', bs = 0; for (const l0 of L) { const l = l0.replace(/<[^>]+>/g, '').replace(/\[[0-9:.]+\]/g, '').trim(); if (!l) continue; const nl = norm(l); let sc = nl.includes(nq) ? 100 : 0; tk.forEach(k => { if (nl.includes(k)) sc += 10; }); if (sc > bs) { bs = sc; best = l; } }
+        return S(best.length > 60 ? best.slice(0, 60) + '…' : best); };
+      const out = [], seen = new Set();
+      for (const s of songs) { if (out.length >= n) break;
+        const ar = (s.ar || []).map(a => a.name).join(' & '), kn = core(s.name);
+        let L = byT.get(kn); if (!L && kn.length >= 3) for (const [k, v] of byT) if (k.length >= 3 && (k.startsWith(kn) || kn.startsWith(k))) { L = v; break; }
+        if (!L) continue;
+        const na = new Set(ar.split(' & ').map(norm).filter(Boolean)); let best = L.filter(x => String(x.artist || '').split(SEP).some(y => na.has(norm(y)))); if (!best.length) best = L;
+        const ln = line(s.lyrics);
+        for (const x of best) { if (seen.has(x.url)) continue; seen.add(x.url); out.push(Object.assign({}, x, { lyr: ln, lyrSrc: s.name + (ar ? ' - ' + ar : '') })); } }
+      return Object.assign({ items: out, total: out.length, online: songs.length }, err ? { err } : {});
+    }
     if (p === 'meta/list') { this.seen = Date.now(); return this.metaList(Q('kind') || 'missing', Q('dir')); }
     if (p === 'meta/propose') {
       const paths = [].concat(body.paths || []).slice(0, 60), out = [];

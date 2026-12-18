@@ -18,7 +18,9 @@ javac -nowarn -encoding UTF-8 --release 8 -cp "$AJ:$LIBS" -d build/classes $(fin
 (cd build/classes && jar cf ../app.jar com)
 dalvik-exchange --dex --min-sdk-version=26 --output=build/apk/classes.dex build/app.jar libs/commons-compress-1.18.jar libs/xz-1.8.jar 2>&1 | grep -v JAVA_TOOL || true
 aapt package -f -M AndroidManifest.xml -S res -A assets -I "$AJ" -F build/base.apk
-(cd build/apk && zip -qr ../base.apk classes.dex)
+# rar 解压的原生库（jni/build_rar.sh 编出来的）
+if [ -d libs/native ]; then mkdir -p build/apk/lib && cp -r libs/native/* build/apk/lib/; fi
+(cd build/apk && zip -qr ../base.apk classes.dex $( [ -d lib ] && echo lib ))
 zipalign -f -p 4 build/base.apk build/aligned.apk
 apksigner sign --ks "$KS" --ks-pass pass:"${KSP:-android}" --key-pass pass:"${KSP:-android}" --out StarryMusic.apk build/aligned.apk 2>&1 | grep -v JAVA_TOOL || true
 rm -f StarryMusic.apk.idsig

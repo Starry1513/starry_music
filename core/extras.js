@@ -17,7 +17,7 @@ const UA = { 'User-Agent': 'Mozilla/5.0 (starry-music; personal music remote)' }
 const kana = t => (String(t || '').match(/[぀-ヿ]/g) || []).length;
 const norm = t => String(t || '').toLowerCase().replace(/[\s'’"“”·・.,，。!！?？()（）\[\]【】\-_~&/]+/g, '');
 const SET_DEF = { wordTap: true, showTrans: true, autoLists: true, npFollow: true, asr: true, autoFlac: true, aiMirror: true, lyricSources: ['lrclib', '163'] };
-const AUTO = ['最近常听', '很久没听'];
+const AUTO = ['最近常听', '常听歌手精选', '很久没听'];
 
 module.exports = function extend(MusicCore, T2S) {
   const P = MusicCore.prototype, baseInit = P.init, baseStatus = P.status, baseWatch = P.watch, basePlList = P.plList, basePlGet = P.plGet;
@@ -302,6 +302,7 @@ module.exports = function extend(MusicCore, T2S) {
         if (q.artist && !so.a) so.a = T2S(q.artist);
         so.url = s.url; so.last = now; so.ms += d; if (s.dur) so.dur = s.dur;
         const D = S.days[day] || (S.days[day] = { ms: 0, plays: 0, songs: {} }); D.ms += d;
+        const hr = new Date(now).getHours(); (D.h = D.h || new Array(24).fill(0))[hr] += d;
         const ds = D.songs[k] || (D.songs[k] = [0, 0]); ds[0] += d;
         this._sCur = (this._sCur || 0) + d;
         const need = Math.min(30e3, (s.dur || 60) * 500);
@@ -316,6 +317,19 @@ module.exports = function extend(MusicCore, T2S) {
     if (!this._sDirty) return; this._sDirty = false;
     const S = this.stats, keys = Object.keys(S.days).sort(); while (keys.length > 400) delete S.days[keys.shift()];
     try { fs.writeFileSync(this.stFile + '.tmp', JSON.stringify(S)); fs.renameSync(this.stFile + '.tmp', this.stFile); } catch (e) {}
+  };
+  /** 出勤方块（最近 53 周每天听了多久）+ 排行榜（歌、歌手）+ 一天里什么时候听。range = 7 / 30 / 365 / all */
+  P.statsHeat = function (range) {
+    const S = this.stats, songOf = k => S.songs[k] || { t: k.split('|')[0], a: '' };
+    const days = []; for (let i = 370; i >= 0; i--) { const k = this.dayKey(Date.now() - i * 864e5); const x = S.days[k]; days.push({ day: k, ms: x ? x.ms : 0, plays: x ? x.plays : 0 }); }
+    const n = range === 'all' ? 1e9 : (+range || 365), keys = Object.keys(S.days).sort(), cut = n >= 1e9 ? '' : this.dayKey(Date.now() - (n - 1) * 864e5);
+    const sg = {}, ar = {}, hours = new Array(24).fill(0); let ms = 0, plays = 0, act = 0;
+    for (const k of keys) { if (k < cut) continue; const x = S.days[k]; ms += x.ms; plays += x.plays; if (x.ms > 60e3) act++;
+      if (x.h) x.h.forEach((v, i) => { hours[i] += v; });
+      for (const [sk, v] of Object.entries(x.songs)) { const g = sg[sk] = sg[sk] || [0, 0]; g[0] += v[0]; g[1] += v[1]; const a = songOf(sk).a || '未知歌手'; const r = ar[a] = ar[a] || [0, 0, new Set()]; r[0] += v[0]; r[1] += v[1]; r[2].add(sk); } }
+    return { range: String(range), days, hours, sum: { ms, plays, activeDays: act, songs: Object.keys(sg).length },
+      songs: Object.entries(sg).sort((a, b) => b[1][0] - a[1][0]).slice(0, 50).map(([k, v]) => ({ k, t: songOf(k).t, a: songOf(k).a, ms: v[0], plays: v[1] })),
+      artists: Object.entries(ar).sort((a, b) => b[1][0] - a[1][0]).slice(0, 30).map(([a, v]) => ({ a, ms: v[0], plays: v[1], songs: v[2].size })) };
   };
   P.statsView = function (n) {
     const S = this.stats, today = this.dayKey(), D = S.days[today] || { ms: 0, plays: 0, songs: {} };
@@ -339,6 +353,26 @@ module.exports = function extend(MusicCore, T2S) {
     if (name === '最近常听') {
       const sc = {}; for (let i = 0; i < 14; i++) { const x = S.days[this.dayKey(now - i * 864e5)]; if (x) for (const [k, v] of Object.entries(x.songs)) { sc[k] = sc[k] || [0, 0]; sc[k][0] += v[1]; sc[k][1] += v[0]; } }
       for (const [k] of Object.entries(sc).filter(([, v]) => v[0] >= 1).sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1]).slice(0, 40)) L.push(k);
+    } else if (name === '常听歌手精选') {
+      // 最近 30 天听过最多「不同的歌」的歌手（不是一首歌循环很多遍的那种），从曲库里把他们的歌轮着挑出来：听过的 + 还没怎么听的
+      const per = {};
+      for (let i = 0; i < 30; i++) { const x = S.days[this.dayKey(now - i * 864e5)]; if (!x) continue;
+        for (const [k, v] of Object.entries(x.songs)) { if (v[1] < 1 && v[0] < 60e3) continue; const so = S.songs[k]; const a = so && so.a ? this.canonArtist(so.a, 1) : ''; if (!a || /^(unknown|未知|未知歌手|群星|various artists?|va)$/i.test(a)) continue;
+          const r = per[a] = per[a] || { songs: new Set(), ms: 0 }; r.songs.add(k); r.ms += v[0]; } }
+      const arts = Object.entries(per).filter(([, r]) => r.songs.size >= 2).sort((a, b) => b[1].songs.size - a[1].songs.size || b[1].ms - a[1].ms).slice(0, 8);
+      let dms0 = null; try { dms0 = await this.dmsAll(); } catch (e) {}
+      const lists = arts.map(([a, r]) => { const na = norm(a);
+        const mine = dms0 ? dms0.songs.filter(x => this.canonArtist(x.artist || '', 9).split(' & ').some(y => norm(y) === na) && !/\.(dsf|dff)$/i.test(x.url || '')) : [];
+        const seen = new Set(), uniq = mine.filter(x => { const k = this.statKey(x); if (seen.has(k)) return false; seen.add(k); return true; });
+        const heard = uniq.filter(x => r.songs.has(this.statKey(x))).sort(() => Math.random() - .5), fresh = uniq.filter(x => !r.songs.has(this.statKey(x))).sort(() => Math.random() - .5);
+        const pick = []; while (pick.length < 7 && (heard.length || fresh.length)) { if (heard.length && (pick.length % 2 === 0 || !fresh.length)) pick.push(heard.shift()); else if (fresh.length) pick.push(fresh.shift()); }
+        return { a, n: r.songs.size, pick }; });
+      const out = []; for (let round = 0; round < 7; round++) for (const l of lists) if (l.pick[round]) out.push(l.pick[round]);   // 歌手轮着排，不会一个人连着好几首
+      const by = new Map(); if (dms0) for (const x of dms0.songs) by.set(x.url, x);
+      let pidx0 = null; try { pidx0 = await this.pathIndex(); } catch (e) {}
+      const entries0 = out.slice(0, 50).map(x => ({ path: pidx0 ? this.fixSd(pidx0.byUrl.get(x.url) || '') : '', file: x.title + (x.artist ? ' - ' + x.artist : ''), sd: false, item: x, fill: false }));
+      const note0 = arts.length ? '最近 30 天听得最「广」的歌手：' + lists.map(l => l.a + '（' + l.n + ' 首）').join('、') + '。每人挑几首听过的 + 还没怎么听的，轮着排' : '最近 30 天还没有听过同一个歌手的 2 首以上不同的歌';
+      return { name, auto: true, from: 'auto', err: '', note: note0, dirty: false, sig: entries0.map(e => e.file).join('|').length + ':' + entries0.length, entries: entries0, playable: entries0.filter(e => e.item).length };
     } else if (name === '很久没听') {
       for (const [k] of Object.entries(S.songs).filter(([, x]) => x.plays >= 2 && now - x.last > 30 * 864e5).sort((a, b) => b[1].plays - a[1].plays).slice(0, 40)) L.push(k);
     }
@@ -385,6 +419,7 @@ module.exports = function extend(MusicCore, T2S) {
     if (p === 'word/lookup') return this.wordLookup(Q('w'));
     if (p === 'word/add') return this.wordAdd(Object.assign({ title: this.cur ? T2S(this.cur.title) : '' }, body));
     if (p === 'stats') return this.statsView(+Q('days') || 7);
+    if (p === 'stats/heat') return this.statsHeat(Q('range') || '365');
     return baseApi.call(this, u, body);
   };
 };
